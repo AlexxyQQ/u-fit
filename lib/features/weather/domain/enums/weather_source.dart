@@ -1,0 +1,1 @@
+enum WeatherSource { here, city }

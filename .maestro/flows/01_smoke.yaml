@@ -1,0 +1,11 @@
+# Smoke: app launches, splash hands over to Home.
+appId: com.aayus.ultima_companion
+tags: [smoke]
+---
+- runFlow: _shared/launch.yaml
+- assertVisible:
+    id: home_title
+- assertVisible:
+    id: home_open_watch_button
+- assertVisible:
+    id: home_open_phone_events_button

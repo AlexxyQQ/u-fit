@@ -1,0 +1,21 @@
+# Cold-start the app and wait for the Home screen (splash is ~1.2s).
+appId: com.aayus.ultima_companion
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: onboarding_primary_button
+    timeout: 15000
+# A clean install starts in setup: skip the watch, then accept the defaults.
+- tapOn:
+    id: onboarding_secondary_button
+- repeat:
+    times: 5
+    commands:
+      - tapOn:
+          id: onboarding_primary_button
+- extendedWaitUntil:
+    visible:
+      id: home_title
+    timeout: 15000

@@ -1,0 +1,11 @@
+{
+  "FLAVOR": "dev",
+  "BASE_URL": "http://10.0.2.2:8080/api/v1/",
+  "ANALYTICS_ENABLED": false,
+  "ANALYTICS_API_URL": "",
+  "ANALYTICS_FIREBASE_ENABLED": false,
+  "DEV_PROXY": "",
+  "DEV_TRUST_SELF_SIGNED_CERTS": false,
+  "GOOGLE_IOS_CLIENT_ID": "",
+  "GOOGLE_WEB_CLIENT_ID": ""
+}

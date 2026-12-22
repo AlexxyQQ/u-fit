@@ -1,0 +1,1 @@
+enum ReportStyle { bars, line }

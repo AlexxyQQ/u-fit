@@ -1,0 +1,1 @@
+enum FaceGradientShape { linear, radial }

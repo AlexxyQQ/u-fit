@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_link_channel">Watch connection</string>
+    <string name="watch_link_title">U-Fit</string>
+    <string name="watch_link_text">Keeping the link to your watch</string>
+</resources>

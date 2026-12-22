@@ -1,0 +1,16 @@
+enum FailureType {
+  network,
+  certificate,
+  timeout,
+  unauthorized,
+  forbidden,
+  notFound,
+  validation,
+  server,
+  parse,
+  storage,
+  cancelled,
+  permission,
+  cache,
+  unknown,
+}

@@ -1,0 +1,17 @@
+# Navigation: Home -> Watch -> back -> Phone events -> back. No watch needed.
+appId: com.aayus.ultima_companion
+tags: [smoke]
+---
+- runFlow: _shared/launch.yaml
+- tapOn:
+    id: home_open_watch_button
+- assertVisible:
+    id: watch_scan_button
+- back
+- tapOn:
+    id: home_open_phone_events_button
+- assertVisible:
+    id: phone_events_forward_notifications_switch
+- back
+- assertVisible:
+    id: home_title
