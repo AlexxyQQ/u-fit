@@ -27,6 +27,7 @@ import 'package:ultima_companion/features/watch_settings/presentation/bloc/watch
 import 'package:ultima_companion/features/watch_settings/presentation/bloc/watch_settings_bloc.dart';
 import 'package:ultima_companion/features/weather/presentation/bloc/weather_bloc.dart';
 
+import 'connected_apps_stub.dart';
 import 'drive_backup_stub.dart';
 
 class DashboardWatch
@@ -119,6 +120,7 @@ class DashboardHarness {
 
   GetIt register(GetIt locator) {
     DriveBackupCubitStub.register(locator);
+    ConnectedAppsCubitStub.register(locator);
     return locator
       ..registerFactory<WatchFacesBloc>(() => faces)
       ..registerFactory<FaceLiveCubit>(() => FaceLiveCubit(observe: live))

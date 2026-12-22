@@ -7,12 +7,14 @@ import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:ultima_companion/core/error/failure.dart';
 import 'package:ultima_companion/core/services/watch_link/domain/entities/watch_face_storage.dart';
+import 'package:ultima_companion/core/services/watch_link/domain/entities/watch_photo_layout.dart';
 import 'package:ultima_companion/core/services/watch_link/domain/entities/watch_session_state.dart';
 import 'package:ultima_companion/core/services/watch_link/domain/enums/watch_session_phase.dart';
 import 'package:ultima_companion/features/watch_connection/domain/usecases/observe_watch_session_use_case.dart';
 import 'package:ultima_companion/features/watch_faces/domain/entities/companion_face_slot.dart';
 import 'package:ultima_companion/features/watch_faces/domain/entities/custom_face_pixels.dart';
 import 'package:ultima_companion/features/watch_faces/domain/entities/face_design.dart';
+import 'package:ultima_companion/features/watch_faces/domain/entities/prepared_photo.dart';
 import 'package:ultima_companion/features/watch_faces/domain/entities/watch_face_overview.dart';
 import 'package:ultima_companion/features/watch_faces/domain/usecases/cancel_face_upload_use_case.dart';
 import 'package:ultima_companion/features/watch_faces/domain/usecases/compile_custom_face_use_case.dart';
@@ -264,5 +266,117 @@ void main() {
     expect(state.notice, WatchFacesNotice.failed);
     expect(state.companionSlots, full);
     verifyNever(() => compile(pixels: any(named: 'pixels')));
+  });
+
+  test('slot7Design resolves active face, slot 7, first saved, or starter', () {
+    const dusk = FaceDesign(name: 'Dusk');
+    const ember = FaceDesign(name: 'Ember');
+    expect(const WatchFacesState().slot7Design, const FaceDesign());
+    expect(
+      WatchFacesState(companionSlots: [saved(1, design: dusk)]).slot7Design,
+      dusk,
+    );
+    expect(
+      WatchFacesState(
+        companionSlots: [
+          saved(1, design: dusk),
+          saved(7, design: ember),
+        ],
+      ).slot7Design,
+      ember,
+    );
+    expect(
+      WatchFacesState(
+        overview: const WatchFaceOverview(
+          currentSlot: 1,
+          storage: WatchFaceStorage(activeFaceId: 1, maxBytes: 1),
+        ),
+        companionSlots: [
+          saved(1, design: dusk),
+          saved(7, design: ember),
+        ],
+      ).slot7Design,
+      dusk,
+    );
+  });
+
+  test('photoLayout falls back to default when overview has no layout', () {
+    expect(
+      const WatchFacesState().photoLayout,
+      WatchFacesState.defaultPhotoLayout,
+    );
+    const custom = WatchPhotoLayout(
+      timePosition: 0,
+      topContent: 2,
+      bottomContent: 3,
+      textColor: 0xf800,
+      pictureMd5: '',
+      width: 100,
+      height: 100,
+      thumbWidth: 50,
+      thumbHeight: 50,
+      compression: WatchPhotoLayout.uncompressed,
+    );
+    expect(
+      const WatchFacesState(
+        overview: WatchFaceOverview(currentSlot: 5, layout: custom),
+      ).photoLayout,
+      custom,
+    );
+  });
+
+  test('successful photo upload stores uploadedPhoto on state', () async {
+    final pickPhoto = _PickPhoto();
+    final uploadPhoto = _UploadPhoto();
+    const layout = WatchPhotoLayout(
+      timePosition: 1,
+      topContent: 1,
+      bottomContent: 4,
+      textColor: 0xffff,
+      pictureMd5: '',
+      width: 4,
+      height: 4,
+      thumbWidth: 2,
+      thumbHeight: 2,
+      compression: WatchPhotoLayout.uncompressed,
+    );
+    final photo = PreparedPhoto(
+      imageRgba: Uint8List(4 * 4 * 4),
+      thumbRgba: Uint8List(2 * 2 * 4),
+    );
+    when(() => pickPhoto(layout: layout)).thenAnswer((_) async => Right(photo));
+    when(
+      () => uploadPhoto(layout: layout, photo: photo),
+    ).thenAnswer((_) => Stream.value(const Right(1)));
+    final bloc = WatchFacesBloc(
+      observeSession: _Observe(),
+      loadFaces: _LoadFaces(),
+      selectFace: _Select(),
+      setPhotoStyle: _Style(),
+      pickFile: _PickFile(),
+      pickPhoto: pickPhoto,
+      uploadFile: _UploadFile(),
+      uploadPhoto: uploadPhoto,
+      cancelUpload: _Cancel(),
+      installCustomFace: _Install(),
+      loadCompanionSlots: _LoadSlots(),
+      deleteCompanionSlot: delete,
+      compileFace: compile,
+      saveDesign: save,
+    );
+    addTearDown(bloc.close);
+    bloc
+      // ignore: invalid_use_of_visible_for_testing_member
+      ..emit(
+        const WatchFacesState(
+          session: WatchSessionState(phase: WatchSessionPhase.ready),
+          overview: WatchFaceOverview(currentSlot: 5, layout: layout),
+        ),
+      )
+      ..add(const WatchFacesPhotoUploadRequested());
+    final done = await bloc.stream.firstWhere(
+      (state) => state.notice == WatchFacesNotice.uploadDone,
+    );
+    expect(done.uploadedPhoto, photo);
   });
 }

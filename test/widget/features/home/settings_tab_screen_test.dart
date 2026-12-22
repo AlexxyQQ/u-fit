@@ -19,6 +19,7 @@ import 'package:ultima_companion/features/watch_settings/presentation/bloc/watch
 import 'package:ultima_companion/features/watch_settings/presentation/bloc/watch_settings_bloc.dart';
 
 import '../../../helpers/in_memory_preferences_store.dart';
+import '../../helpers/connected_apps_stub.dart';
 import '../../helpers/drive_backup_stub.dart';
 import '../../helpers/test_app.dart';
 
@@ -65,6 +66,7 @@ void main() {
       ..registerFactory<WatchSettingsBloc>(() => settings)
       ..registerFactory<AboutYouCubit>(() => about);
     DriveBackupCubitStub.register(locator);
+    ConnectedAppsCubitStub.register(locator);
     await tester.pumpWidget(
       RepositoryProvider<GetIt>.value(
         value: locator,

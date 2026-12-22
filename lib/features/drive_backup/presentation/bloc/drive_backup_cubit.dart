@@ -15,6 +15,8 @@ import '../../domain/usecases/connect_drive_use_case.dart';
 import '../../domain/usecases/disconnect_drive_use_case.dart';
 import '../../domain/usecases/get_drive_connection_use_case.dart';
 import '../../domain/usecases/restore_from_drive_use_case.dart';
+import '../../domain/usecases/restore_local_backup_use_case.dart';
+import '../../domain/usecases/save_local_backup_use_case.dart';
 import '../../domain/usecases/set_drive_auto_backup_use_case.dart';
 import '../../domain/usecases/watch_drive_backup_status_use_case.dart';
 import '../enums/drive_backup_operation.dart';
@@ -30,11 +32,15 @@ class DriveBackupCubit extends Cubit<DriveBackupState> {
     required DisconnectDriveUseCase disconnect,
     required BackupToDriveUseCase backup,
     required RestoreFromDriveUseCase restore,
+    required SaveLocalBackupUseCase saveLocal,
+    required RestoreLocalBackupUseCase restoreLocal,
     required SetDriveAutoBackupUseCase setAutoBackup,
   }) : _connect = connect,
        _disconnect = disconnect,
        _backup = backup,
        _restore = restore,
+       _saveLocal = saveLocal,
+       _restoreLocal = restoreLocal,
        _setAutoBackup = setAutoBackup,
        super(DriveBackupState(status: connection.current)) {
     _statuses = watchStatus().listen(
@@ -46,6 +52,8 @@ class DriveBackupCubit extends Cubit<DriveBackupState> {
   final DisconnectDriveUseCase _disconnect;
   final BackupToDriveUseCase _backup;
   final RestoreFromDriveUseCase _restore;
+  final SaveLocalBackupUseCase _saveLocal;
+  final RestoreLocalBackupUseCase _restoreLocal;
   final SetDriveAutoBackupUseCase _setAutoBackup;
   late final StreamSubscription<DriveBackupStatus> _statuses;
 
@@ -65,6 +73,17 @@ class DriveBackupCubit extends Cubit<DriveBackupState> {
 
   Future<void> restore() =>
       _run(operation: DriveBackupOperation.restoring, action: _restore.call);
+
+  Future<void> saveLocal() => _run(
+    operation: DriveBackupOperation.savingLocal,
+    action: _saveLocal.call,
+    savesLocal: true,
+  );
+
+  Future<void> restoreLocal() => _run(
+    operation: DriveBackupOperation.restoringLocal,
+    action: _restoreLocal.call,
+  );
 
   Future<void> setAutoBackup({required bool enabled}) async {
     final result = await _setAutoBackup(enabled: enabled);
@@ -97,6 +116,7 @@ class DriveBackupCubit extends Cubit<DriveBackupState> {
     required DriveBackupOperation operation,
     required ResultFuture<void> Function() action,
     bool saves = false,
+    bool savesLocal = false,
   }) async {
     if (state.busy) {
       return;
@@ -112,7 +132,11 @@ class DriveBackupCubit extends Cubit<DriveBackupState> {
           status: state.status,
           failure: failure.type == FailureType.cancelled ? null : failure,
         ),
-        (_) => DriveBackupState(status: state.status, saved: saves),
+        (_) => DriveBackupState(
+          status: state.status,
+          saved: saves,
+          savedLocal: savesLocal,
+        ),
       ),
     );
   }

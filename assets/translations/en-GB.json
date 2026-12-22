@@ -1373,6 +1373,17 @@
       "disconnecting": "Disconnecting…",
       "backingUp": "Backing up…",
       "restoring": "Restoring…",
+      "localTitle": "Local backup",
+      "localDescription": "Save a backup file to this device or restore from one you saved earlier. Works offline without a Google account.",
+      "localLastBackup": "Last saved: {}",
+      "localNeverSaved": "Not saved to device yet",
+      "localSave": "Save backup to device",
+      "localRestore": "Restore from file",
+      "localRestoreTitle": "Restore from a backup file?",
+      "localRestoreMessage": "Your settings, health history and saved faces on this phone will be replaced with the backup file you choose. Restoring sends nothing to your watch. If Home later offers to send settings to the watch and it has been restarting, choose to keep the watch's.",
+      "localSaved": "Backup saved to device",
+      "savingLocal": "Saving backup file…",
+      "restoringLocal": "Restoring from file…",
       "errors": {
         "cancelled": "Cancelled",
         "reconnect": "Google access expired. Back up now, or disconnect and connect again.",
@@ -1390,6 +1401,45 @@
         "restartFirst": "Restart the app before doing this.",
         "rollbackPending": "Restore failed. Restart the app so it can put your old data back.",
         "existingBackup": "This account already has a backup. Restore it, or tap Back up now to save this phone's data as the newest backup."
+      }
+    },
+    "connectedApps": {
+      "connectedCount": "{count} connected",
+      "sync": "Sync",
+      "disconnect": "Disconnect",
+      "setUp": "Set up",
+      "unavailable": "Not available on this device",
+      "lastSynced": "Last synced {time}",
+      "neverSynced": "Connected · not synced yet",
+      "connectedAs": "Connected as {account}",
+      "operations": {
+        "loading": "Checking connected apps…",
+        "connecting": "Connecting…",
+        "syncing": "Syncing health data…",
+        "disconnecting": "Disconnecting…",
+        "exporting": "Exporting CSV…"
+      },
+      "notices": {
+        "connected": "App connected",
+        "synced": "Health data synced",
+        "disconnected": "App disconnected",
+        "exported": "Health data exported"
+      },
+      "stravaSetup": {
+        "title": "Connect Strava",
+        "body": "Enter your Strava API client ID and client secret to authorize this device.",
+        "clientId": "Client ID",
+        "clientSecret": "Client secret",
+        "continueButton": "Continue to Strava"
+      },
+      "stravaAuth": {
+        "title": "Authorize Strava",
+        "loading": "Loading Strava sign-in…"
+      },
+      "errors": {
+        "appleHealthEntitlement": "Apple Health requires a signed iOS build with the HealthKit entitlement. Sideloaded builds in LiveContainer or free Apple IDs cannot access Apple Health — use Strava or Export CSV instead.",
+        "appleHealthUnavailable": "Apple Health is not available on this device.",
+        "permissionDenied": "Permission was not granted. Enable access in your device settings and try again."
       }
     }
   }

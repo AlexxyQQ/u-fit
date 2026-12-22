@@ -15,6 +15,7 @@ import '../../../../core/services/watch_link/domain/entities/watch_session_state
 import '../../../watch_connection/domain/usecases/observe_watch_session_use_case.dart';
 import '../../domain/entities/companion_face_slot.dart';
 import '../../domain/entities/face_design.dart';
+import '../../domain/entities/prepared_photo.dart';
 import '../../domain/entities/watch_face_overview.dart';
 import '../../domain/usecases/cancel_face_upload_use_case.dart';
 import '../../domain/usecases/compile_custom_face_use_case.dart';
@@ -306,6 +307,7 @@ class WatchFacesBloc extends Bloc<WatchFacesEvent, WatchFacesState> {
       return;
     }
     final Either<Failure, Stream<Either<Failure, double>>?> prepared;
+    PreparedPhoto? uploadedPhoto;
     switch (event) {
       case WatchFacesCustomUploadRequested():
         prepared = Right(
@@ -320,7 +322,9 @@ class WatchFacesBloc extends Bloc<WatchFacesEvent, WatchFacesState> {
         if (layout == null || !layout.isSupported) {
           return;
         }
-        prepared = (await _pickPhoto(layout: layout)).map(
+        final picked = await _pickPhoto(layout: layout);
+        uploadedPhoto = picked.toNullable();
+        prepared = picked.map(
           (photo) =>
               photo == null ? null : _uploadPhoto(layout: layout, photo: photo),
         );
@@ -335,6 +339,7 @@ class WatchFacesBloc extends Bloc<WatchFacesEvent, WatchFacesState> {
             success: event is WatchFacesCustomUploadRequested
                 ? WatchFacesNotice.customApplied
                 : WatchFacesNotice.uploadDone,
+            uploadedPhoto: uploadedPhoto,
           );
           if (event is WatchFacesCustomUploadRequested && !isClosed) {
             add(const WatchFacesRefreshed());
@@ -348,6 +353,7 @@ class WatchFacesBloc extends Bloc<WatchFacesEvent, WatchFacesState> {
     required Stream<Either<Failure, double>> progress,
     required Emitter<WatchFacesState> emit,
     required WatchFacesNotice success,
+    PreparedPhoto? uploadedPhoto,
   }) async {
     emit(state.copyWith(uploadProgress: () => 0));
     var result = success;
@@ -359,6 +365,9 @@ class WatchFacesBloc extends Bloc<WatchFacesEvent, WatchFacesState> {
         (value) => emit(state.copyWith(uploadProgress: () => value)),
       );
     }
-    emit(state.notified(result: result));
+    final next = uploadedPhoto != null && result == WatchFacesNotice.uploadDone
+        ? state.copyWith(uploadedPhoto: () => uploadedPhoto)
+        : state;
+    emit(next.notified(result: result));
   }
 }

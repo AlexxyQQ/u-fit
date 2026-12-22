@@ -12,13 +12,17 @@ class FaceSlotTile extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.artwork,
+    this.preview,
     super.key,
   });
+
+  static const double dialSize = 56;
 
   final String identifier;
   final String label;
   final IconData icon;
   final String? artwork;
+  final Widget? preview;
   final String artworkLabel;
   final bool selected;
   final VoidCallback onTap;
@@ -29,8 +33,8 @@ class FaceSlotTile extends StatelessWidget {
     final scheme = theme.colorScheme;
     final radius = BorderRadius.circular(AppRadius.md);
     final dial = Container(
-      width: 56,
-      height: 56,
+      width: dialSize,
+      height: dialSize,
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHighest,
         shape: BoxShape.circle,
@@ -72,13 +76,26 @@ class FaceSlotTile extends StatelessWidget {
                 children: [
                   Notch(
                     active: selected,
-                    child: artwork == null
+                    child: preview != null
+                        ? Semantics(
+                            image: true,
+                            label: artworkLabel,
+                            child: ExcludeSemantics(
+                              child: ClipOval(
+                                child: SizedBox.square(
+                                  dimension: dialSize,
+                                  child: preview,
+                                ),
+                              ),
+                            ),
+                          )
+                        : artwork == null
                         ? ExcludeSemantics(child: dial)
                         : ClipOval(
                             child: Image.asset(
                               artwork!,
-                              width: 56,
-                              height: 56,
+                              width: dialSize,
+                              height: dialSize,
                               fit: BoxFit.cover,
                               semanticLabel: artworkLabel,
                               frameBuilder: (context, child, frame, sync) =>

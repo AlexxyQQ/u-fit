@@ -11,6 +11,7 @@ object AppEngine {
     fun obtain(context: Context): FlutterEngine =
         engine ?: FlutterEngine(context).also {
             PhoneBridge.register(context, it.dartExecutor.binaryMessenger)
+            HealthConnectBridge.register(context, it.dartExecutor.binaryMessenger)
             engine = it
         }
 }

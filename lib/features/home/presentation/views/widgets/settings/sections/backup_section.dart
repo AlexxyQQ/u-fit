@@ -44,11 +44,13 @@ class BackupSettingsSection extends StatelessWidget {
         BlocListener<DriveBackupCubit, DriveBackupState>(
           listenWhen: (previous, current) =>
               !previous.saved && current.saved ||
+              !previous.savedLocal && current.savedLocal ||
               previous.failure != current.failure && current.failure != null,
           listener: (context, state) => ModalService.showToast(
             context: context,
             message:
                 state.failure?.displayText ??
+                state.savedMessage ??
                 LocaleKeys.features_driveBackup_saved.tr(),
             tone: state.failure == null ? StatusTone.success : StatusTone.error,
           ),

@@ -29,6 +29,8 @@ void main() {
     cubit = _Cubit();
     when(cubit.backup).thenAnswer((_) async {});
     when(cubit.restore).thenAnswer((_) async {});
+    when(cubit.saveLocal).thenAnswer((_) async {});
+    when(cubit.restoreLocal).thenAnswer((_) async {});
   });
 
   Future<void> pump(
@@ -72,6 +74,30 @@ void main() {
     );
     expect(find.byKey(const Key('drive_backup_connect')), findsNothing);
     expect(find.byKey(const Key('drive_backup_upload')), findsNothing);
+    expect(find.byKey(const Key('local_backup_save')), findsOneWidget);
+    expect(find.byKey(const Key('local_backup_restore')), findsOneWidget);
+  });
+
+  testWidgets('saves a local backup when asked even without Google Drive', (
+    tester,
+  ) async {
+    await pump(tester, status: const DriveBackupStatus());
+    await tap(tester, 'local_backup_save');
+
+    verify(cubit.saveLocal).called(1);
+  });
+
+  testWidgets('restores a local backup only after confirmation', (
+    tester,
+  ) async {
+    await pump(tester, status: const DriveBackupStatus());
+    await tap(tester, 'local_backup_restore');
+    await tap(tester, 'local_backup_restore_cancel');
+    verifyNever(cubit.restoreLocal);
+
+    await tap(tester, 'local_backup_restore');
+    await tap(tester, 'local_backup_restore_confirm');
+    verify(cubit.restoreLocal).called(1);
   });
 
   testWidgets('offers to connect', (tester) async {

@@ -17,6 +17,10 @@ abstract interface class IDriveBackupRepository {
 
   ResultFuture<void> restore();
 
+  ResultFuture<void> saveLocalBackup();
+
+  ResultFuture<void> restoreLocalBackup();
+
   ResultFuture<void> recoverInterruptedRestore();
 
   ResultFuture<void> setAutoBackup({required bool enabled});

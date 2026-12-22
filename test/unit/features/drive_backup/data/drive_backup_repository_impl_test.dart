@@ -360,4 +360,140 @@ void main() {
     expect(phone.auth.signOuts, 1);
     expect(server.files, hasLength(1));
   });
+
+  group('local backup', () {
+    test(
+      'saves snapshot locally without Google Drive and records timestamp',
+      () async {
+        await fill(device: phone);
+        final result = await phone.repository.saveLocalBackup();
+
+        expect(result.isRight(), isTrue);
+        expect(phone.localFiles.savedBytes, isNotNull);
+        expect(
+          phone.localFiles.savedFileName,
+          matches(RegExp(r'^u-fit-backup-\d{8}-\d{6}\.json\.gz$')),
+        );
+        expect(phone.localFiles.savedMimeType, DriveBackupCodec.contentType);
+        expect(phone.repository.status.lastLocalBackupAt, phone.now.toLocal());
+        final contents = DriveBackupCodec.decode(
+          bytes: phone.localFiles.savedBytes!,
+        );
+        expect(contents.preferences['prefs.seed_color'], '123');
+        expect(contents.faceSlots.keys, ['2']);
+        expect(contents.records, {'note.1': 'private note'});
+      },
+    );
+
+    test('returns cancelled when local save dialog is dismissed', () async {
+      phone.localFiles.cancelSave = true;
+      final result = await phone.repository.saveLocalBackup();
+
+      expect(failureOf(result).type, FailureType.cancelled);
+      expect(phone.repository.status.lastLocalBackupAt, isNull);
+    });
+
+    test(
+      'preserves lastLocalBackupAt when disconnecting Google Drive',
+      () async {
+        await backUp(device: phone);
+        await phone.repository.saveLocalBackup();
+        await phone.repository.disconnect();
+
+        expect(phone.repository.status.connected, isFalse);
+        expect(phone.repository.status.lastLocalBackupAt, phone.now.toLocal());
+      },
+    );
+
+    test('restores from a local file without Google Drive', () async {
+      await fill(device: phone);
+      final saved = await phone.repository.saveLocalBackup();
+      expect(saved.isRight(), isTrue);
+
+      final other = DriveBackupDevice(server: server);
+      addTearDown(other.dispose);
+      other.preferences.values.addAll({
+        'prefs.seed_color': '999',
+        'weather.city': 'Pokhara',
+        'watch.remembered': '{"id":"CC:DD","name":"mine"}',
+      });
+      other.saveFace(number: 5, name: 'Local');
+      await other.records.write(key: 'analytics.identity', value: 'local');
+      other.localFiles.nextPickBytes = phone.localFiles.savedBytes;
+
+      final result = await other.repository.restoreLocalBackup();
+
+      expect(result.isRight(), isTrue);
+      expect(other.preferences.values['prefs.seed_color'], '123');
+      expect(other.preferences.values['prefs.sound_on'], false);
+      expect(other.preferences.values, isNot(contains('weather.city')));
+      expect(other.preferences.values['watch.remembered'], contains('CC:DD'));
+      expect(other.slot(number: 2).existsSync(), isTrue);
+      expect(other.slot(number: 5).existsSync(), isFalse);
+      expect(await other.records.read(key: 'note.1'), 'private note');
+      expect(await other.records.read(key: 'analytics.identity'), 'local');
+      expect(other.journalFile.existsSync(), isFalse);
+      expect(other.repository.status.restartRequired, isTrue);
+    });
+
+    test('returns cancelled when local restore picker is dismissed', () async {
+      phone.localFiles.cancelPick = true;
+      final result = await phone.repository.restoreLocalBackup();
+
+      expect(failureOf(result).type, FailureType.cancelled);
+      expect(phone.repository.status.restartRequired, isFalse);
+    });
+
+    test('rejects damaged local backup file without changing data', () async {
+      await fill(device: phone);
+      phone.localFiles.nextPickBytes = Uint8List.fromList(
+        utf8.encode('not a backup'),
+      );
+      final result = await phone.repository.restoreLocalBackup();
+
+      expect(failureOf(result).type, FailureType.parse);
+      expect(phone.preferences.values['prefs.seed_color'], '123');
+      expect(phone.repository.status.restartRequired, isFalse);
+    });
+
+    test('rolls back local restore when a write fails part way', () async {
+      await fill(device: phone);
+      await phone.repository.saveLocalBackup();
+
+      final other = DriveBackupDevice(server: server);
+      addTearDown(other.dispose);
+      other.preferences.values['prefs.seed_color'] = '999';
+      other.preferences.failOn = 'health.days';
+      other.localFiles.nextPickBytes = phone.localFiles.savedBytes;
+
+      final result = await other.repository.restoreLocalBackup();
+
+      expect(result.isLeft(), isTrue);
+      expect(other.preferences.values['prefs.seed_color'], '999');
+      expect(other.journalFile.existsSync(), isFalse);
+      expect(other.repository.status.restartRequired, isFalse);
+    });
+
+    test(
+      'blocks local save and restore after a restore requires restart',
+      () async {
+        await fill(device: phone);
+        await phone.repository.saveLocalBackup();
+        phone.localFiles.nextPickBytes = phone.localFiles.savedBytes;
+        await phone.repository.restoreLocalBackup();
+
+        final saveAgain = await phone.repository.saveLocalBackup();
+        final restoreAgain = await phone.repository.restoreLocalBackup();
+
+        expect(
+          failureOf(saveAgain).statusCode,
+          DriveFailureMapper.restartFirst,
+        );
+        expect(
+          failureOf(restoreAgain).statusCode,
+          DriveFailureMapper.restartFirst,
+        );
+      },
+    );
+  });
 }

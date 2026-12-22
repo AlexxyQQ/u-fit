@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:ultima_companion/core/services/watch_link/domain/entities/watch_face_storage.dart';
+import 'package:ultima_companion/core/services/watch_link/domain/entities/watch_photo_layout.dart';
 import 'package:ultima_companion/core/services/watch_link/domain/entities/watch_session_state.dart';
 import 'package:ultima_companion/core/services/watch_link/domain/enums/watch_session_phase.dart';
 import 'package:ultima_companion/features/home/presentation/views/widgets/settings/settings_card.dart';
@@ -176,5 +177,105 @@ void main() {
 
     await show(tester, 'watch_faces_upload_file_button');
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('slot 5 renders live photo preview and updates with layout', (
+    tester,
+  ) async {
+    await pump(tester, const WatchFacesState());
+
+    final offlinePreview = tester.widget<PhotoPreview>(
+      find.descendant(
+        of: find.byKey(const Key('watch_faces_slot_5')),
+        matching: find.byType(PhotoPreview),
+      ),
+    );
+    expect(offlinePreview.diameter, FaceSlotTile.dialSize);
+    expect(offlinePreview.timeAtBottom, isTrue);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('watch_faces_slot_5')),
+        matching: find.byIcon(Icons.photo_outlined),
+      ),
+      findsNothing,
+    );
+
+    const updatedLayout = WatchPhotoLayout(
+      timePosition: 0,
+      topContent: 3,
+      bottomContent: 5,
+      textColor: 0xf800,
+      pictureMd5: '',
+      width: 100,
+      height: 100,
+      thumbWidth: 50,
+      thumbHeight: 50,
+      compression: WatchPhotoLayout.uncompressed,
+    );
+    await pump(
+      tester,
+      const WatchFacesState(
+        session: WatchSessionState(phase: WatchSessionPhase.ready),
+        overview: WatchFaceOverview(currentSlot: 5, layout: updatedLayout),
+      ),
+    );
+
+    final livePreview = tester.widget<PhotoPreview>(
+      find.descendant(
+        of: find.byKey(const Key('watch_faces_slot_5')),
+        matching: find.byType(PhotoPreview),
+      ),
+    );
+    expect(livePreview.timeAtBottom, isFalse);
+    expect(livePreview.colour, const Color(0xffff3b30));
+  });
+
+  testWidgets('slot 7 renders active saved design or default starter dial', (
+    tester,
+  ) async {
+    await pump(tester, const WatchFacesState());
+
+    final starter = tester.widget<FaceDesignPreview>(
+      find.descendant(
+        of: find.byKey(const Key('watch_faces_slot_7')),
+        matching: find.byType(FaceDesignPreview),
+      ),
+    );
+    expect(starter.design, const FaceDesign());
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('watch_faces_slot_7')),
+        matching: find.byIcon(Icons.brush_outlined),
+      ),
+      findsNothing,
+    );
+
+    const activeDesign = FaceDesign(name: 'Nightfall');
+    await pump(
+      tester,
+      WatchFacesState(
+        session: const WatchSessionState(phase: WatchSessionPhase.ready),
+        overview: const WatchFaceOverview(
+          currentSlot: 7,
+          storage: WatchFaceStorage(
+            activeFaceId: 102,
+            maxBytes: 1,
+            templateIds: [88],
+          ),
+        ),
+        companionSlots: [
+          slot(1, design: const FaceDesign(name: 'Dusk')),
+          slot(2, design: activeDesign),
+        ],
+      ),
+    );
+
+    final liveDesign = tester.widget<FaceDesignPreview>(
+      find.descendant(
+        of: find.byKey(const Key('watch_faces_slot_7')),
+        matching: find.byType(FaceDesignPreview),
+      ),
+    );
+    expect(liveDesign.design, activeDesign);
   });
 }

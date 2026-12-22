@@ -25,21 +25,63 @@ class BackupCard extends StatelessWidget {
         title: LocaleKeys.features_driveBackup_restoreTitle.tr(),
         content: Text(message),
         actions: [
-          TextButton(
-            key: const Key('drive_backup_restore_cancel'),
-            onPressed: () => Navigator.of(dialog).pop(false),
-            child: Text(LocaleKeys.common_words_cancel.tr()),
+          Semantics(
+            identifier: 'drive_backup_restore_cancel',
+            button: true,
+            child: TextButton(
+              key: const Key('drive_backup_restore_cancel'),
+              onPressed: () => Navigator.of(dialog).pop(false),
+              child: Text(LocaleKeys.common_words_cancel.tr()),
+            ),
           ),
-          FilledButton(
-            key: const Key('drive_backup_restore_confirm'),
-            onPressed: () => Navigator.of(dialog).pop(true),
-            child: Text(LocaleKeys.features_driveBackup_restoreConfirm.tr()),
+          Semantics(
+            identifier: 'drive_backup_restore_confirm',
+            button: true,
+            child: FilledButton(
+              key: const Key('drive_backup_restore_confirm'),
+              onPressed: () => Navigator.of(dialog).pop(true),
+              child: Text(LocaleKeys.features_driveBackup_restoreConfirm.tr()),
+            ),
           ),
         ],
       ),
     );
     if (confirmed ?? false) {
       await cubit.restore();
+    }
+  }
+
+  Future<void> _confirmLocalRestore(BuildContext context) async {
+    final cubit = context.read<DriveBackupCubit>();
+    final confirmed = await ModalService.showPopup<bool>(
+      context: context,
+      builder: (dialog) => AppPopupDialog(
+        title: LocaleKeys.features_driveBackup_localRestoreTitle.tr(),
+        content: Text(LocaleKeys.features_driveBackup_localRestoreMessage.tr()),
+        actions: [
+          Semantics(
+            identifier: 'local_backup_restore_cancel',
+            button: true,
+            child: TextButton(
+              key: const Key('local_backup_restore_cancel'),
+              onPressed: () => Navigator.of(dialog).pop(false),
+              child: Text(LocaleKeys.common_words_cancel.tr()),
+            ),
+          ),
+          Semantics(
+            identifier: 'local_backup_restore_confirm',
+            button: true,
+            child: FilledButton(
+              key: const Key('local_backup_restore_confirm'),
+              onPressed: () => Navigator.of(dialog).pop(true),
+              child: Text(LocaleKeys.features_driveBackup_restoreConfirm.tr()),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed ?? false) {
+      await cubit.restoreLocal();
     }
   }
 
@@ -54,9 +96,33 @@ class BackupCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.sm,
       children: [
-        SettingsFootNote(state.description),
         if (status.restartRequired)
           SettingsBanner(LocaleKeys.features_driveBackup_restartBody.tr()),
+        SettingsCard(
+          children: [
+            SettingsActionRow(
+              identifier: 'local_backup_status',
+              title: LocaleKeys.features_driveBackup_localTitle.tr(),
+              detail: state.lastLocalBackupText(locale: locale),
+            ),
+          ],
+        ),
+        SettingsFootNote(LocaleKeys.features_driveBackup_localDescription.tr()),
+        SettingsPillButton(
+          identifier: 'local_backup_save',
+          label: LocaleKeys.features_driveBackup_localSave.tr(),
+          wide: true,
+          onPressed: state.canAct ? () => unawaited(cubit.saveLocal()) : null,
+        ),
+        SettingsPillButton(
+          identifier: 'local_backup_restore',
+          label: LocaleKeys.features_driveBackup_localRestore.tr(),
+          wide: true,
+          onPressed: state.canAct
+              ? () => unawaited(_confirmLocalRestore(context))
+              : null,
+        ),
+        SettingsFootNote(state.description),
         if (autoFailure != null && operation == null)
           SettingsBanner(autoFailure),
         if (status.connected) ...[

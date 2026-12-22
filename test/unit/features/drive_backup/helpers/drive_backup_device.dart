@@ -13,6 +13,7 @@ import '../../../core/storage/encrypted_hive_store_test.dart'
     show InMemoryHiveKeyVault;
 import 'fake_drive_auth.dart';
 import 'fake_drive_server.dart';
+import 'fake_local_backup_file_data_source.dart';
 
 class DriveBackupDevice {
   DriveBackupDevice({required this.server})
@@ -23,6 +24,8 @@ class DriveBackupDevice {
   final InMemoryPreferencesStore preferences = InMemoryPreferencesStore();
   final InMemoryHiveKeyVault vault = InMemoryHiveKeyVault();
   final FakeDriveAuth auth = FakeDriveAuth();
+  final FakeLocalBackupFileDataSource localFiles =
+      FakeLocalBackupFileDataSource();
   DateTime now = DateTime.utc(2026, 6, 1, 12);
 
   late final EncryptedHiveStore records = EncryptedHiveStore(
@@ -42,6 +45,7 @@ class DriveBackupDevice {
     journal: journal,
     auth: auth,
     files: DriveFilesDataSource(dio: server.dio),
+    localFiles: localFiles,
     preferences: DriveBackupPreferences(preferences: preferences),
     clock: () => now,
   );

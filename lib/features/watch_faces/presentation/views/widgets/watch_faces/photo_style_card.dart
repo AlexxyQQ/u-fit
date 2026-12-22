@@ -22,25 +22,11 @@ class PhotoStyleCard extends StatelessWidget {
 
   final WatchFacesState state;
 
-  // What the card shows, greyed out, until the watch reports its own style.
-  static const WatchPhotoLayout _sample = WatchPhotoLayout(
-    timePosition: 1,
-    topContent: 1,
-    bottomContent: 4,
-    textColor: 0xffff,
-    pictureMd5: '',
-    width: 0,
-    height: 0,
-    thumbWidth: 0,
-    thumbHeight: 0,
-    compression: 0,
-  );
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final layout = state.overview?.layout;
-    final shown = layout ?? _sample;
+    final shown = state.photoLayout;
     final editable = layout != null && state.canAct;
     void send(WatchPhotoLayout next) =>
         context.read<WatchFacesBloc>().add(WatchFacesPhotoStyleChanged(next));
@@ -70,6 +56,9 @@ class PhotoStyleCard extends StatelessWidget {
               above: PhotoLine.of(value: shown.topContent)?.label ?? '',
               below: PhotoLine.of(value: shown.bottomContent)?.label ?? '',
               colour: PhotoTextColour.displayOf(rgb565: shown.textColor),
+              photo: state.uploadedPhoto,
+              photoWidth: shown.thumbWidth,
+              photoHeight: shown.thumbHeight,
             ),
             SizedBox(
               width: double.infinity,

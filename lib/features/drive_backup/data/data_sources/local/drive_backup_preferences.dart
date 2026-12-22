@@ -11,6 +11,7 @@ class DriveBackupPreferences {
   static const String prefix = 'drive_backup.';
   static const String emailKey = 'drive_backup.email';
   static const String lastBackupKey = 'drive_backup.last_backup_at';
+  static const String lastLocalBackupKey = 'drive_backup.last_local_backup_at';
   static const String autoBackupKey = 'drive_backup.auto';
   static const String autoFailedAtKey = 'drive_backup.auto_failed_at';
   static const String autoFailureKey = 'drive_backup.auto_failure';
@@ -29,6 +30,7 @@ class DriveBackupPreferences {
     available: available,
     email: email,
     lastBackupAt: _date(key: lastBackupKey),
+    lastLocalBackupAt: _date(key: lastLocalBackupKey),
     autoBackup: _preferences.getBool(key: autoBackupKey) ?? false,
     autoBackupFailedAt: _date(key: autoFailedAtKey),
     autoBackupFailureKey: _preferences.getString(key: autoFailureKey),
@@ -45,6 +47,13 @@ class DriveBackupPreferences {
       ? _preferences.remove(key: lastBackupKey)
       : _preferences.setString(
           key: lastBackupKey,
+          value: at.toUtc().toIso8601String(),
+        );
+
+  Future<void> saveLastLocalBackup({required DateTime? at}) => at == null
+      ? _preferences.remove(key: lastLocalBackupKey)
+      : _preferences.setString(
+          key: lastLocalBackupKey,
           value: at.toUtc().toIso8601String(),
         );
 
@@ -73,7 +82,11 @@ class DriveBackupPreferences {
     await clearAutoFailure();
   }
 
-  Future<void> clear() => _preferences.removeByPrefix(prefix: prefix);
+  Future<void> clear() async {
+    await _preferences.remove(key: emailKey);
+    await _preferences.remove(key: autoBackupKey);
+    await clearHistory();
+  }
 
   DateTime? _date({required String key}) {
     final value = _preferences.getString(key: key);

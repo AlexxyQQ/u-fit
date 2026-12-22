@@ -173,6 +173,23 @@ void main() {
     expect(dial.top - first.top, 9.5);
     expect(dial.center.dx, first.center.dx);
 
+    final slot5Dial = rect(
+      tester,
+      find.descendant(
+        of: key('watch_faces_slot_5'),
+        matching: find.byType(PhotoPreview),
+      ),
+    );
+    expect(slot5Dial.size, const Size.square(56));
+    final slot7Dial = rect(
+      tester,
+      find.descendant(
+        of: key('watch_faces_slot_7'),
+        matching: find.byType(FaceDesignPreview),
+      ),
+    );
+    expect(slot7Dial.size, const Size.square(56));
+
     final material = tester.widget<Material>(
       find
           .ancestor(
@@ -242,7 +259,13 @@ void main() {
       13,
     );
 
-    final preview = rect(tester, find.byType(PhotoPreview));
+    final preview = rect(
+      tester,
+      find.descendant(
+        of: key('watch_faces_photo_card'),
+        matching: find.byType(PhotoPreview),
+      ),
+    );
     expect(preview.size, const Size.square(112));
     expect(preview.center.dx, card.center.dx);
     // `.photo-card` gap 10 from the title.

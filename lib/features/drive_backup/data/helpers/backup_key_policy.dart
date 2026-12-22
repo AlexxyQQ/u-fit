@@ -28,6 +28,7 @@ abstract final class BackupKeyPolicy {
 
   static const List<String> excludedPrefixes = [
     'auth.',
+    'connected_apps.',
     'encrypted_hive_key',
     'analytics.',
     'drive_backup.',

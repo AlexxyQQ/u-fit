@@ -35,6 +35,7 @@ void main() {
     'core/storage/shared_preferences_store.dart',
     'core/storage/storage_module.dart',
     'features/app_settings/data/repositories/app_preferences_repository_impl.dart',
+    'features/connected_apps/data/data_sources/local/connected_apps_preferences.dart',
     'features/health/data/repositories/health_repository_impl.dart',
     'features/permission/data/repositories/permission_skip_repository_impl.dart',
     'features/phone_events/data/data_sources/local/forwarding_settings_local_data_source_impl.dart',

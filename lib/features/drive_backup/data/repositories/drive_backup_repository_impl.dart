@@ -13,6 +13,7 @@ import '../../domain/enums/drive_backup_trigger.dart';
 import '../../domain/repositories/drive_backup_repository.dart';
 import '../data_sources/local/backup_snapshot_data_source.dart';
 import '../data_sources/local/drive_backup_preferences.dart';
+import '../data_sources/local/local_backup_file_data_source.dart';
 import '../data_sources/local/restore_journal_data_source.dart';
 import '../data_sources/remote/drive_auth_data_source.dart';
 import '../data_sources/remote/drive_files_data_source.dart';
@@ -29,12 +30,14 @@ class DriveBackupRepositoryImpl implements IDriveBackupRepository {
     required RestoreJournalDataSource journal,
     required IDriveAuthDataSource auth,
     required DriveFilesDataSource files,
+    required ILocalBackupFileDataSource localFiles,
     required DriveBackupPreferences preferences,
     @ignoreParam DateTime Function() clock = DateTime.now,
   }) : _snapshot = snapshot,
        _journal = journal,
        _auth = auth,
        _files = files,
+       _localFiles = localFiles,
        _preferences = preferences,
        _clock = clock;
 
@@ -46,6 +49,7 @@ class DriveBackupRepositoryImpl implements IDriveBackupRepository {
   final RestoreJournalDataSource _journal;
   final IDriveAuthDataSource _auth;
   final DriveFilesDataSource _files;
+  final ILocalBackupFileDataSource _localFiles;
   final DriveBackupPreferences _preferences;
   final DateTime Function() _clock;
   final _lock = AsyncLock();
@@ -168,6 +172,50 @@ class DriveBackupRepositoryImpl implements IDriveBackupRepository {
   });
 
   @override
+  ResultFuture<void> saveLocalBackup() => _run(() async {
+    _ensureRunning();
+    final contents = BackupValidator.sanitize(
+      contents: await _snapshot.capture(),
+    );
+    final now = _clock();
+    final bytes = DriveBackupCodec.encode(contents: contents, createdAt: now);
+    if (bytes.length > DriveBackupCodec.maxBytes) {
+      throw const ValidationException(statusCode: DriveFailureMapper.tooLarge);
+    }
+    final saved = await _localFiles.save(
+      fileName: _localFileName(at: now),
+      bytes: bytes,
+      mimeType: DriveBackupCodec.contentType,
+    );
+    if (!saved) {
+      throw const RequestCancelledException(debugMessage: 'local backup');
+    }
+    await _preferences.saveLastLocalBackup(at: now);
+    _publish();
+  });
+
+  @override
+  ResultFuture<void> restoreLocalBackup() => _run(() async {
+    _ensureRunning();
+    final bytes = await _localFiles.pick(maxBytes: DriveBackupCodec.maxBytes);
+    if (bytes == null) {
+      throw const RequestCancelledException(debugMessage: 'local restore');
+    }
+    if (bytes.length > DriveBackupCodec.maxBytes) {
+      throw const ValidationException(statusCode: DriveFailureMapper.tooLarge);
+    }
+    final contents = DriveBackupCodec.decode(bytes: bytes);
+    BackupValidator.validate(contents: contents);
+    await _replace(contents: contents);
+    _restartRequired = true;
+    _publish();
+    await _preferences.saveFingerprint(
+      fingerprint: DriveBackupCodec.fingerprint(contents: contents),
+    );
+    _publish();
+  });
+
+  @override
   ResultFuture<void> recoverInterruptedRestore() => _run(() async {
     final bytes = await _journal.read();
     if (bytes == null) {
@@ -261,6 +309,14 @@ class DriveBackupRepositoryImpl implements IDriveBackupRepository {
 
   Uint8List _encode({required BackupContents contents}) =>
       DriveBackupCodec.encode(contents: contents, createdAt: _clock());
+
+  String _localFileName({required DateTime at}) {
+    final local = at.toLocal();
+    String two(int value) => value.toString().padLeft(2, '0');
+    final date = '${local.year}${two(local.month)}${two(local.day)}';
+    final time = '${two(local.hour)}${two(local.minute)}${two(local.second)}';
+    return 'u-fit-backup-$date-$time.json.gz';
+  }
 
   Future<List<DriveBackupFileModel>> _list({required String token}) async {
     final files = await _files.list(

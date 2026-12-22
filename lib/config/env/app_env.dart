@@ -25,6 +25,13 @@ abstract final class AppEnv {
     'GOOGLE_WEB_CLIENT_ID',
   );
 
+  static const String stravaClientId = String.fromEnvironment(
+    'STRAVA_CLIENT_ID',
+  );
+  static const String stravaClientSecret = String.fromEnvironment(
+    'STRAVA_CLIENT_SECRET',
+  );
+
   static const String devProxy = String.fromEnvironment('DEV_PROXY');
   static const bool devTrustSelfSignedCerts = bool.fromEnvironment(
     'DEV_TRUST_SELF_SIGNED_CERTS',

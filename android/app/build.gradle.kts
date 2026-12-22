@@ -42,7 +42,7 @@ android {
         // Unique Application ID (https://developer.android.com/studio/build/application-id.html).
         // Change it before your first Play Store upload — it can never change afterwards.
         applicationId = "com.aayus.ultima_companion"
-        minSdk = flutter.minSdkVersion
+        minSdk = maxOf(flutter.minSdkVersion, 26)
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
@@ -90,6 +90,11 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    implementation("androidx.health.connect:connect-client:1.1.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 }
 
 // flutter_blue_plus registers a build task that sends the app name, applicationId

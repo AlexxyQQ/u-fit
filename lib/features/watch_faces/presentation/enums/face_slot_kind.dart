@@ -36,4 +36,12 @@ enum FaceSlotKind {
     }.tr();
     return current ? '✓ $name' : name;
   }
+
+  String artworkLabel({required int slot}) => switch (this) {
+    builtIn => LocaleKeys.features_watchFaces_faces_builtInArt.tr(
+      namedArgs: {'slot': '$slot'},
+    ),
+    photo => LocaleKeys.features_watchFaces_faces_photoSlot.tr(),
+    design => LocaleKeys.features_watchFaces_faces_designSlot.tr(),
+  };
 }

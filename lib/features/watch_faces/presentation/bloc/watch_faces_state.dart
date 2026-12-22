@@ -5,6 +5,7 @@ class WatchFacesState extends Equatable {
     this.session = const WatchSessionState(),
     this.overview,
     this.companionSlots = const [],
+    this.uploadedPhoto,
     this.isLoading = false,
     this.uploadProgress,
     this.notice,
@@ -13,9 +14,23 @@ class WatchFacesState extends Equatable {
 
   static const int knownSlots = 7;
 
+  static const WatchPhotoLayout defaultPhotoLayout = WatchPhotoLayout(
+    timePosition: 1,
+    topContent: 1,
+    bottomContent: 4,
+    textColor: 0xffff,
+    pictureMd5: '',
+    width: 0,
+    height: 0,
+    thumbWidth: 0,
+    thumbHeight: 0,
+    compression: 0,
+  );
+
   final WatchSessionState session;
   final WatchFaceOverview? overview;
   final List<CompanionFaceSlot> companionSlots;
+  final PreparedPhoto? uploadedPhoto;
   final bool isLoading;
   final double? uploadProgress;
   final WatchFacesNotice? notice;
@@ -44,6 +59,30 @@ class WatchFacesState extends Equatable {
   bool get supportsCustomFace =>
       overview?.storage?.templateIds.contains(88) ?? false;
 
+  WatchPhotoLayout get photoLayout => overview?.layout ?? defaultPhotoLayout;
+
+  FaceDesign get slot7Design {
+    final activeId = overview?.storage?.activeFaceId;
+    if (activeId != null) {
+      for (final saved in companionSlots) {
+        if (saved.faceId == activeId && saved.design != null) {
+          return saved.design!;
+        }
+      }
+    }
+    for (final saved in companionSlots) {
+      if (saved.slot == knownSlots && saved.design != null) {
+        return saved.design!;
+      }
+    }
+    for (final saved in companionSlots) {
+      if (saved.design != null) {
+        return saved.design!;
+      }
+    }
+    return const FaceDesign();
+  }
+
   int? get freeSlot {
     for (var slot = 1; slot <= knownSlots; slot++) {
       if (companionSlots.every((saved) => saved.slot != slot)) {
@@ -71,11 +110,13 @@ class WatchFacesState extends Equatable {
     WatchFaceOverview? Function()? overview,
     bool? isLoading,
     List<CompanionFaceSlot>? companionSlots,
+    PreparedPhoto? Function()? uploadedPhoto,
     double? Function()? uploadProgress,
   }) => WatchFacesState(
     session: session ?? this.session,
     companionSlots: companionSlots ?? this.companionSlots,
     overview: overview == null ? this.overview : overview(),
+    uploadedPhoto: uploadedPhoto == null ? this.uploadedPhoto : uploadedPhoto(),
     isLoading: isLoading ?? this.isLoading,
     uploadProgress: uploadProgress == null
         ? this.uploadProgress
@@ -89,6 +130,7 @@ class WatchFacesState extends Equatable {
         session: session,
         companionSlots: companionSlots,
         overview: overview,
+        uploadedPhoto: uploadedPhoto,
         notice: result,
         noticeCount: noticeCount + 1,
       );
@@ -98,6 +140,7 @@ class WatchFacesState extends Equatable {
     session,
     overview,
     companionSlots,
+    uploadedPhoto,
     isLoading,
     uploadProgress,
     notice,

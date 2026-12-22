@@ -10,6 +10,7 @@ abstract class DriveBackupStatus with _$DriveBackupStatus {
     @Default(false) bool available,
     String? email,
     DateTime? lastBackupAt,
+    DateTime? lastLocalBackupAt,
     @Default(false) bool autoBackup,
     DateTime? autoBackupFailedAt,
     String? autoBackupFailureKey,
