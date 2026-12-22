@@ -3,7 +3,7 @@ description: "U-Fit — local-first BLE companion app for Ultima / MoYoung smart
 
 publish_to: "none"
 
-version: 1.0.0+1
+version: 1.0.0+2
 
 environment:
   sdk: ^3.10.4
@@ -59,12 +59,9 @@ dependencies:
   google_sign_in: 7.2.0
   google_sign_in_platform_interface: ^3.1.0 # Names the Android account for silent Drive authorization
 
-
   # ============================================================
   # 🔔 Notifications & Firebase
   # ============================================================
-
-
 
   # ============================================================
   # 🌍 Localization & Formatting
