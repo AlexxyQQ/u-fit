@@ -94,6 +94,10 @@ PRODUCT="U-Fit"
 APP="$(sed -n 's/^name:[[:space:]]*//p' pubspec.yaml | head -n1 | tr -d '\r')"
 FULL="$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml | head -n1 | tr -d '\r')"
 VERSION="${FULL%%+*}"                     # 1.2.3+4 -> 1.2.3
+BUILD=""
+if [[ "$FULL" == *+* ]]; then
+  BUILD="${FULL#*+}"                      # 1.2.3+4 -> 4
+fi
 [ -n "$APP" ] && [ -n "$VERSION" ] || fail "cannot read name/version from pubspec.yaml"
 
 TAG="v$VERSION"
@@ -102,10 +106,13 @@ if [ "$FLAVOR" != "prod" ]; then
   TAG="$TAG-$FLAVOR"
   PRERELEASE=(--prerelease)
 fi
+if [ -n "$BUILD" ]; then
+  TAG="$TAG+$BUILD"
+fi
 
 ENV_FILE="env/$FLAVOR.json"
 OUT="build/release"
-BASE="$PRODUCT-$VERSION-$FLAVOR"
+BASE="$PRODUCT-$VERSION${BUILD:+-b$BUILD}-$FLAVOR"
 SYMBOLS_DIR="build/symbols/$FLAVOR"
 
 echo "Releasing $PRODUCT ($APP $FULL, flavor=$FLAVOR) as $TAG"
