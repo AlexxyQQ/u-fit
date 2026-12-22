@@ -6,6 +6,7 @@ import '../../core/presentation/design/app_motion.dart';
 
 import '../../features/about_you/presentation/routes/about_you_routes.dart';
 import '../../features/camera_remote/presentation/routes/camera_remote_routes.dart';
+import '../../features/exercise/presentation/routes/exercise_routes.dart';
 import '../../features/health/presentation/routes/health_routes.dart';
 import '../../features/home/presentation/routes/home_routes.dart';
 import '../../features/onboarding/presentation/routes/onboarding_routes.dart';
@@ -69,6 +70,8 @@ class AppRouter extends RootStackRouter {
     CameraRemoteRoutes.route,
     HealthRoutes.route,
     AboutYouRoutes.route,
+    ExerciseRoutes.liveRoute,
+    ExerciseRoutes.workoutRoute,
 
     PermissionRoutes.route,
   ];

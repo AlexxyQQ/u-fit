@@ -9,6 +9,7 @@ export 'design/enums/seed_preset.dart';
 export 'design/enums/status_tone.dart';
 export 'design/enums/watch_face_style.dart';
 export 'design/glyphs.dart';
+export 'design/map_colors.dart';
 export 'design/step_curve.dart';
 export 'design/svg_path.dart';
 export 'design/tint_colors.dart';

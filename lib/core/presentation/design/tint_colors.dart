@@ -21,4 +21,6 @@ abstract final class TintColors {
   static const Color viewfinder = Color(0xFF131A14);
   static const Color viewfinderMark = Color(0xCCFFFFFF);
   static const Color flash = Color(0xFFFFFFFF);
+  static const Color strava = Color(0xFFFC4C02);
+  static const Color stravaInk = Color(0xFFFFFFFF);
 }

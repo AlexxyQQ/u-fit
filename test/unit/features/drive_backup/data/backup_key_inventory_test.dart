@@ -20,6 +20,7 @@ void main() {
   ];
 
   const classifiedFiles = {
+    'features/exercise/data/repositories/workout_repository_impl.dart',
     'core/services/watch_link/data/watch_write_breaker_impl.dart',
     'core/services/analytics/data/analytics_identity_store_impl.dart',
     'core/services/analytics/data/analytics_queue_store_impl.dart',

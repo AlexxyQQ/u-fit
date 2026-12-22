@@ -20,6 +20,7 @@ abstract final class BackupKeyPolicy {
     'watch_settings.contacts': BackupValueKind.json,
     'watch_settings.snapshot': BackupValueKind.json,
     'session.watch_faces.custom_drafts': BackupValueKind.json,
+    'exercise.workouts': BackupValueKind.json,
   };
 
   static const Map<String, BackupValueKind> includedPrefixes = {

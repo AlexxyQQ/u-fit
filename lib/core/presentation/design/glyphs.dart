@@ -32,4 +32,17 @@ abstract final class Glyphs {
       'M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0M19 15A8 8 0 0 0 19 9M5 9A8 8 0 0 0 5 15';
   static const String sync =
       'M20 11A8 8 0 0 0 6 7L4 9M4 4v5h5M4 13A8 8 0 0 0 18 17L20 15M20 20v-5h-5';
+  static const String run =
+      'M12 4a2 2 0 1 0 4 0a2 2 0 1 0-4 0M8 20l3-5-3-3 4-5 3 3 3 1M13 14l3 2v5M5 12l3-4h4';
+  static const String walk =
+      'M11 4a2 2 0 1 0 4 0a2 2 0 1 0-4 0M9 21l2-7 3 3v4M11 14l1-7-4 3v3M12 7l3 4 3 1';
+  static const String swim =
+      'M14 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M3 12l5-3 4 3 3-1M2 17c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M4 21c1.5 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1';
+  static const String training = 'M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12';
+  static const String pace =
+      'M4 18a9 9 0 1 1 16 0M12 14l5-5M10.5 14a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0';
+  static const String ruler = 'M3 8h18v8H3zM7 8v4M11 8v3M15 8v4M19 8v3';
+  static const String file = 'M6 3h8l4 4v14H6zM14 3v4h4M12 18v-7M9 13l3-3 3 3';
+  static const String star =
+      'M12 3l2.7 5.6 6.3.9-4.5 4.4 1 6.1L12 17l-5.5 3 1-6.1L3 9.5l6.3-.9z';
 }

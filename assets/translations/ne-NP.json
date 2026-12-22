@@ -79,7 +79,7 @@
         },
         "exercise": {
           "label": "व्यायाम",
-          "kicker": "व्यायाम सुरु गर्नुहोस्",
+          "kicker": "गतिविधि छान्नुहोस्",
           "title": "व्यायाम"
         },
         "settings": {
@@ -1313,6 +1313,140 @@
         "appleHealthEntitlement": "Apple Health का लागि HealthKit अनुमति सहितको साइन गरिएको iOS बिल्ड चाहिन्छ। LiveContainer वा निःशुल्क Apple ID बाट साइडलोड गरिएको एपले Apple Health प्रयोग गर्न सक्दैन — सट्टा Strava वा CSV निर्यात प्रयोग गर्नुहोस्।",
         "appleHealthUnavailable": "यो यन्त्रमा Apple Health उपलब्ध छैन।",
         "permissionDenied": "अनुमति प्रदान गरिएन। आफ्नो यन्त्रको सेटिङमा पहुँच खोलेर फेरि प्रयास गर्नुहोस्।"
+      }
+    },
+    "exercise": {
+      "sports": {
+        "run": {
+          "name": "दौड",
+          "short": "दौड",
+          "start": "दौड सुरु गर्नुहोस्",
+          "note": "फोनको GPS बाट मार्ग र दूरी। घडीबाट मुटुको धड्कन र पाइला।"
+        },
+        "walk": {
+          "name": "हिँडाइ",
+          "short": "हिँडाइ",
+          "start": "हिँडाइ सुरु गर्नुहोस्",
+          "note": "फोनको GPS बाट मार्ग र दूरी। घडीबाट मुटुको धड्कन र पाइला।"
+        },
+        "swim": {
+          "name": "पौडी",
+          "short": "पौडी",
+          "start": "पौडी सुरु गर्नुहोस्",
+          "note": "यहाँ पौडीको समय र चक्र गन्नुहोस्। पहिले घडीको पानी सहने क्षमता जाँच्नुहोस्।"
+        },
+        "free": {
+          "name": "स्वतन्त्र व्यायाम",
+          "short": "व्यायाम",
+          "start": "व्यायाम सुरु गर्नुहोस्",
+          "note": "अरू कुनै पनि व्यायामका लागि समय, क्यालोरी र लाइभ मुटुको धड्कन।"
+        }
+      },
+      "selected": "✓ {name}",
+      "start": {
+        "title": "व्यायाम सुरु गर्नुहोस्",
+        "subtitle": "खेल छान्नुहोस्।",
+        "return": "{sport} मा फर्कनुहोस्"
+      },
+      "session": {
+        "running": "चलिरहेको · {sport}",
+        "paused": "रोकिएको · {sport}",
+        "elapsedRunning": "{time} बित्यो · टाइमर चलिरहन्छ",
+        "elapsedPaused": "{time} बित्यो · तयार हुँदा जारी राख्नुहोस्",
+        "open": "खोल्नुहोस्"
+      },
+      "history": {
+        "title": "तपाईंका व्यायामहरू",
+        "totals": "{count} व्यायाम · {distance} · {kcal} kcal",
+        "totalsOne": "1 व्यायाम · {distance} · {kcal} kcal",
+        "empty": "अहिलेसम्म कुनै व्यायाम छैन",
+        "emptyHint": "सुरक्षित व्यायामहरू यहाँ देखिन्छन्।",
+        "loadFailed": "तपाईंका व्यायामहरू लोड गर्न सकिएन",
+        "retry": "फेरि प्रयास गर्नुहोस्"
+      },
+      "sort": {
+        "newest": "नयाँ",
+        "longest": "लामो",
+        "farthest": "टाढा",
+        "calories": "क्यालोरी"
+      },
+      "when": {
+        "today": "आज, {time}",
+        "yesterday": "हिजो, {time}",
+        "day": "{day}, {time}"
+      },
+      "units": {
+        "km": "{value} km",
+        "mi": "{value} mi",
+        "perKm": "{value} /km",
+        "perMi": "{value} /mi",
+        "kcal": "{value} kcal",
+        "bpm": "bpm",
+        "none": "—",
+        "pool": "{value} m"
+      },
+      "stats": {
+        "time": "समय",
+        "distance": "दूरी",
+        "pace": "गति",
+        "per100": "प्रति 100 m",
+        "steps": "पाइला",
+        "calories": "क्यालोरी"
+      },
+      "zones": {
+        "warmUp": "वार्म अप",
+        "fatBurn": "फ्याट बर्न",
+        "aerobic": "एरोबिक",
+        "hard": "कडा",
+        "maximum": "अधिकतम"
+      },
+      "live": {
+        "running": "चलिरहेको",
+        "paused": "रोकिएको",
+        "finish": "अन्त्य र सुरक्षित",
+        "pause": "रोक्नुहोस्",
+        "resume": "जारी राख्नुहोस्",
+        "elapsed": "बितेको समय",
+        "poolLength": "पुलको लम्बाइ",
+        "laps": "चक्र",
+        "addLap": "चक्र थप्नुहोस्",
+        "removeLap": "चक्र घटाउनुहोस्",
+        "connectWatch": "घडी जोड्नुहोस्",
+        "heartLabel": "मुटुको धड्कन {bpm} bpm, जोन {zone}, {name}",
+        "heartUnavailable": "मुटुको धड्कन उपलब्ध छैन। घडी जोड्नुहोस्।",
+        "mapLabel": "तपाईंको मार्गको नक्सा",
+        "locating": "GPS पर्खँदै"
+      },
+      "summary": {
+        "back": "सकियो · व्यायाम",
+        "saved": "सुरक्षित",
+        "notSaved": "सुरक्षित छैन",
+        "save": "व्यायाम सुरक्षित गर्नुहोस्",
+        "strava": "Strava मा सुरक्षित गर्नुहोस्",
+        "stravaSaved": "Strava मा सुरक्षित भयो",
+        "avg": "औसत",
+        "max": "अधिकतम",
+        "heartLabel": "औसत मुटुको धड्कन {avg} bpm, उच्चतम {max} bpm। औसत जोन {zone}, {name} हो।",
+        "splits": "स्प्लिटहरू",
+        "fastest": "सबैभन्दा छिटो",
+        "splitsLabel": "प्रति {unit} स्प्लिटहरू: {times}। सबैभन्दा छिटो {unit} {index}, {time}।",
+        "unitKm": "km",
+        "unitMile": "mile",
+        "lapsOf": "चक्र × {pool} m",
+        "poolLabel": "{pool} m पुलको {laps} चक्र"
+      },
+      "toast": {
+        "tooShort": "सुरक्षित गर्नुअघि टाइमर 0:01 पुग्न दिनुहोस्",
+        "finishFailed": "व्यायाम सुरक्षित गर्न सकिएन। यो अझै चलिरहेको छ।",
+        "finished": "व्यायाम पूरा भयो · सुरक्षित वा Strava छान्नुहोस्",
+        "saved": "व्यायाम यस फोनमा सुरक्षित भयो",
+        "saveFailed": "यो व्यायाम सुरक्षित गर्न सकिएन",
+        "notFound": "व्यायाम फेला परेन",
+        "stravaLater": "Strava अपलोड पछिल्लो अपडेटमा आउँछ",
+        "locationOff": "लोकेसन बन्द छ। समय र मुटुको धड्कन अझै रेकर्ड हुन्छन्।"
+      },
+      "errors": {
+        "startFailed": "व्यायाम सुरु गर्न सकिएन"
       }
     }
   }

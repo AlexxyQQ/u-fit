@@ -193,7 +193,7 @@
         },
         "exercise": {
           "label": "Exercise",
-          "kicker": "Start a workout",
+          "kicker": "Choose an activity",
           "title": "Exercise"
         },
         "settings": {
@@ -1440,6 +1440,140 @@
         "appleHealthEntitlement": "Apple Health requires a signed iOS build with the HealthKit entitlement. Sideloaded builds in LiveContainer or free Apple IDs cannot access Apple Health — use Strava or Export CSV instead.",
         "appleHealthUnavailable": "Apple Health is not available on this device.",
         "permissionDenied": "Permission was not granted. Enable access in your device settings and try again."
+      }
+    },
+    "exercise": {
+      "sports": {
+        "run": {
+          "name": "Running",
+          "short": "running",
+          "start": "Start running",
+          "note": "Route and distance from phone GPS. Heart rate and steps from the watch."
+        },
+        "walk": {
+          "name": "Walking",
+          "short": "walking",
+          "start": "Start walking",
+          "note": "Route and distance from phone GPS. Heart rate and steps from the watch."
+        },
+        "swim": {
+          "name": "Swimming",
+          "short": "swim",
+          "start": "Start swimming",
+          "note": "Time your swim and count laps here. Check your watch's water rating first."
+        },
+        "free": {
+          "name": "Free training",
+          "short": "training",
+          "start": "Start training",
+          "note": "Time, calories and live heart rate for anything else."
+        }
+      },
+      "selected": "✓ {name}",
+      "start": {
+        "title": "Start a workout",
+        "subtitle": "Choose a sport.",
+        "return": "Return to {sport}"
+      },
+      "session": {
+        "running": "In progress · {sport}",
+        "paused": "Paused · {sport}",
+        "elapsedRunning": "{time} elapsed · Timer keeps running",
+        "elapsedPaused": "{time} elapsed · Resume when ready",
+        "open": "Open"
+      },
+      "history": {
+        "title": "Your workouts",
+        "totals": "{count} workouts · {distance} · {kcal} kcal",
+        "totalsOne": "1 workout · {distance} · {kcal} kcal",
+        "empty": "No workouts yet",
+        "emptyHint": "Saved workouts appear here.",
+        "loadFailed": "Could not load your workouts",
+        "retry": "Try again"
+      },
+      "sort": {
+        "newest": "Newest",
+        "longest": "Longest",
+        "farthest": "Farthest",
+        "calories": "Calories"
+      },
+      "when": {
+        "today": "Today, {time}",
+        "yesterday": "Yesterday, {time}",
+        "day": "{day}, {time}"
+      },
+      "units": {
+        "km": "{value} km",
+        "mi": "{value} mi",
+        "perKm": "{value} /km",
+        "perMi": "{value} /mi",
+        "kcal": "{value} kcal",
+        "bpm": "bpm",
+        "none": "—",
+        "pool": "{value} m"
+      },
+      "stats": {
+        "time": "Time",
+        "distance": "Distance",
+        "pace": "Pace",
+        "per100": "Per 100 m",
+        "steps": "Steps",
+        "calories": "Calories"
+      },
+      "zones": {
+        "warmUp": "Warm up",
+        "fatBurn": "Fat burn",
+        "aerobic": "Aerobic",
+        "hard": "Hard",
+        "maximum": "Maximum"
+      },
+      "live": {
+        "running": "Running",
+        "paused": "Paused",
+        "finish": "End & save",
+        "pause": "Pause",
+        "resume": "Resume",
+        "elapsed": "Elapsed time",
+        "poolLength": "Pool length",
+        "laps": "laps",
+        "addLap": "Add a lap",
+        "removeLap": "Remove a lap",
+        "connectWatch": "Connect watch",
+        "heartLabel": "Heart rate {bpm} bpm, zone {zone}, {name}",
+        "heartUnavailable": "Heart rate unavailable. Connect the watch.",
+        "mapLabel": "Map of your route",
+        "locating": "Waiting for GPS"
+      },
+      "summary": {
+        "back": "Done · Exercise",
+        "saved": "Saved",
+        "notSaved": "Not saved",
+        "save": "Save workout",
+        "strava": "Save to Strava",
+        "stravaSaved": "Saved to Strava",
+        "avg": "avg",
+        "max": "max",
+        "heartLabel": "Average heart rate {avg} bpm, highest {max} bpm. Average is zone {zone}, {name}.",
+        "splits": "Splits",
+        "fastest": "Fastest",
+        "splitsLabel": "Splits per {unit}: {times}. Fastest is {unit} {index}, {time}.",
+        "unitKm": "km",
+        "unitMile": "mile",
+        "lapsOf": "laps × {pool} m",
+        "poolLabel": "{laps} laps of a {pool} m pool"
+      },
+      "toast": {
+        "tooShort": "Let the timer reach 0:01 before saving",
+        "finishFailed": "Workout could not be saved. It is still running.",
+        "finished": "Workout complete · choose Save or Strava",
+        "saved": "Workout saved on this phone",
+        "saveFailed": "Could not save this workout",
+        "notFound": "Workout not found",
+        "stravaLater": "Strava upload arrives in a later update",
+        "locationOff": "Location is off. Time and heart rate still record."
+      },
+      "errors": {
+        "startFailed": "Could not start the workout"
       }
     }
   }

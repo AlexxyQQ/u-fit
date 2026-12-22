@@ -81,7 +81,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('exercise_title')), findsOneWidget);
-    expect(find.text('Workouts arrive in a later update.'), findsOneWidget);
+    expect(find.byKey(const Key('exercise_start_card')), findsOneWidget);
     expect(find.byKey(const Key('home_title')), findsNothing);
     expect(selected(tester, 2), isTrue);
     expect(selected(tester, 0), isFalse);

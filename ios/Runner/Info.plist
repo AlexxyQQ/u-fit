@@ -96,7 +96,7 @@
 	<key>NSContactsUsageDescription</key>
 	<string>Contacts show the caller's name on your watch.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Your location is used for local weather.</string>
+	<string>Your location is used for local weather and to map your workouts.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Read health data to keep your watch and Apple Health in sync.</string>
 	<key>NSHealthUpdateUsageDescription</key>

@@ -7,6 +7,8 @@ import 'package:mocktail/mocktail.dart';
 import 'package:ultima_companion/core/error/failure.dart';
 import 'package:ultima_companion/core/services/watch_link/domain/enums/watch_option.dart';
 import 'package:ultima_companion/features/about_you/presentation/bloc/about_you_cubit.dart';
+import 'package:ultima_companion/features/exercise/presentation/bloc/exercise_bloc.dart';
+import 'package:ultima_companion/features/exercise/presentation/enums/exercise_status.dart';
 import 'package:ultima_companion/features/health/domain/entities/health_day.dart';
 import 'package:ultima_companion/features/health/domain/usecases/get_health_history_use_case.dart';
 import 'package:ultima_companion/features/health/domain/usecases/sync_health_history_use_case.dart';
@@ -64,6 +66,9 @@ class DashboardSettings extends MockBloc<WatchSettingsEvent, WatchSettingsState>
 class DashboardAbout extends MockCubit<AboutYouState>
     implements AboutYouCubit {}
 
+class DashboardExercise extends MockBloc<ExerciseEvent, ExerciseState>
+    implements ExerciseBloc {}
+
 class DashboardCheck extends Mock implements CheckSavedSettingsUseCase {}
 
 class DashboardRestore extends Mock implements RestoreSavedSettingsUseCase {}
@@ -87,6 +92,9 @@ class DashboardHarness {
     when(() => controls.state).thenReturn(const WatchControlsState());
     when(() => settings.state).thenReturn(const WatchSettingsState());
     when(() => about.state).thenReturn(AboutYouState(today: DateTime(2026)));
+    when(
+      () => exercise.state,
+    ).thenReturn(const ExerciseState(status: ExerciseStatus.ready));
     when(() => history()).thenReturn(saved);
     when(() => sync()).thenAnswer((_) async => const Left(Failure.unknown()));
     when(() => goal()).thenAnswer((_) async => const Left(Failure.unknown()));
@@ -113,6 +121,7 @@ class DashboardHarness {
   final DashboardControls controls = DashboardControls();
   final DashboardSettings settings = DashboardSettings();
   final DashboardAbout about = DashboardAbout();
+  final DashboardExercise exercise = DashboardExercise();
   final DashboardCheck check = DashboardCheck();
   final DashboardRestore restore = DashboardRestore();
   final DashboardKeep keep = DashboardKeep();
@@ -127,6 +136,7 @@ class DashboardHarness {
       ..registerFactory<WatchControlsBloc>(() => controls)
       ..registerFactory<WatchSettingsBloc>(() => settings)
       ..registerFactory<AboutYouCubit>(() => about)
+      ..registerFactory<ExerciseBloc>(() => exercise)
       ..registerFactory<WatchDashboardCubit>(
         () => WatchDashboardCubit(
           getHistory: history,
