@@ -8,6 +8,7 @@ import '../../features/app_settings/presentation/bloc/theme_cubit.dart';
 import '../../features/phone_events/presentation/bloc/phone_events_bloc.dart';
 import '../../features/watch_connection/presentation/bloc/watch_connection_bloc.dart';
 import '../../features/weather/presentation/bloc/weather_bloc.dart';
+import '../background/app_services.dart';
 
 class GlobalBlocProvider extends StatelessWidget {
   const GlobalBlocProvider({required this.child, super.key});
@@ -24,22 +25,14 @@ class GlobalBlocProvider extends StatelessWidget {
       BlocProvider<ThemeCubit>(
         create: (_) => context.read<GetIt>()<ThemeCubit>(),
       ),
-      BlocProvider<WatchConnectionBloc>(
-        lazy: false,
-        create: (_) =>
-            context.read<GetIt>()<WatchConnectionBloc>()
-              ..add(const WatchConnectionStarted()),
+      BlocProvider<WatchConnectionBloc>.value(
+        value: context.read<GetIt>()<AppServices>().connection,
       ),
-      BlocProvider<PhoneEventsBloc>(
-        lazy: false,
-        create: (_) =>
-            context.read<GetIt>()<PhoneEventsBloc>()
-              ..add(const PhoneEventsStarted()),
+      BlocProvider<PhoneEventsBloc>.value(
+        value: context.read<GetIt>()<AppServices>().phoneEvents,
       ),
-      BlocProvider<WeatherBloc>(
-        lazy: false,
-        create: (_) =>
-            context.read<GetIt>()<WeatherBloc>()..add(const WeatherStarted()),
+      BlocProvider<WeatherBloc>.value(
+        value: context.read<GetIt>()<AppServices>().weather,
       ),
     ],
     child: child,

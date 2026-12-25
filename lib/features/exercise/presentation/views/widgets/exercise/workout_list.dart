@@ -10,12 +10,16 @@ class WorkoutList extends StatelessWidget {
     required this.workouts,
     required this.unit,
     required this.onSelected,
+    required this.onEdit,
+    required this.onDelete,
     super.key,
   });
 
   final List<Workout> workouts;
   final DistanceUnit unit;
   final ValueChanged<Workout> onSelected;
+  final ValueChanged<Workout> onEdit;
+  final ValueChanged<Workout> onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +43,8 @@ class WorkoutList extends StatelessWidget {
                       unit: unit,
                       now: now,
                       onTap: () => onSelected(workout),
+                      onEdit: () => onEdit(workout),
+                      onDelete: () => onDelete(workout),
                     ),
                   ],
                 ],

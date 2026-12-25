@@ -29,6 +29,7 @@ void main() {
       'prefs.seed_color': '123',
       'prefs.sound_on': false,
       'health.days': '[{"date":"2026-06-01T00:00:00.000","steps":10}]',
+      'health.edits': '{"sections":{},"deleted":["2026-05-31"]}',
       'watch_settings.snapshot': '{"items":{"units":[1]},"alarms":null}',
       'permission.skipped.camera': true,
       'session.watch_faces.custom_drafts': '[]',
@@ -66,6 +67,7 @@ void main() {
           'prefs.seed_color',
           'prefs.sound_on',
           'health.days',
+          'health.edits',
           'watch_settings.snapshot',
           'permission.skipped.camera',
           'session.watch_faces.custom_drafts',
@@ -213,6 +215,7 @@ void main() {
       expect(result.isRight(), isTrue);
       expect(other.preferences.values['prefs.seed_color'], '123');
       expect(other.preferences.values['prefs.sound_on'], false);
+      expect(other.preferences.values['health.edits'], contains('2026-05-31'));
       expect(other.preferences.values, isNot(contains('weather.city')));
       expect(other.preferences.values['watch.remembered'], contains('CC:DD'));
       expect(other.slot(number: 2).existsSync(), isTrue);

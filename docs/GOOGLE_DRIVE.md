@@ -83,7 +83,9 @@ flutter run --dart-define-from-file=env/dev.json
 Backed up: theme colour, sound, language, onboarding and skipped-permission
 choices, health history, weather settings, forwarding settings, watch settings
 including profile, goals, alarms and contacts, saved watch faces (seven slots)
-and face drafts, and any encrypted Hive record that is not listed below.
+and the face drafts an older version saved (nothing opens them now, but they
+stay in the backup so older backups still restore), and any encrypted Hive
+record that is not listed below.
 
 Left on the phone: sign-in tokens, encryption keys, the analytics identity, queue
 and history, logs, the Drive connection itself, the remembered watch and the

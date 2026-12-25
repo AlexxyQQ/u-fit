@@ -85,33 +85,11 @@ class CompanionFaceSlotsRepositoryImpl
   });
 
   @override
-  ResultFuture<void> save({
-    required int slot,
-    required String name,
-    required Uint8List bytes,
-    required int faceId,
-  }) => _write(slot: slot, name: name, bytes: bytes, faceId: faceId);
-
-  @override
   ResultFuture<void> saveDesign({
     required int slot,
     required FaceDesign design,
     required Uint8List bytes,
     required int faceId,
-  }) => _write(
-    slot: slot,
-    name: design.name,
-    bytes: bytes,
-    faceId: faceId,
-    design: design,
-  );
-
-  ResultFuture<void> _write({
-    required int slot,
-    required String name,
-    required Uint8List bytes,
-    required int faceId,
-    FaceDesign? design,
   }) => guard(() async {
     if (slot < 1 ||
         slot > 7 ||
@@ -124,10 +102,10 @@ class CompanionFaceSlotsRepositoryImpl
     final directory = await _directory();
     final file = File('${directory.path}/$slot.json');
     final record = jsonEncode({
-      'name': name,
+      'name': design.name,
       'bytes': base64Encode(bytes),
       'faceId': faceId,
-      if (design != null) 'design': FaceDesignCodec.encode(design: design),
+      'design': FaceDesignCodec.encode(design: design),
     });
     // Load drops records this big, so refuse to write one that would vanish.
     if (record.length > _maxBytes * 2) {

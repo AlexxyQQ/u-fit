@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../../../config/constants/gen/locale_keys.g.dart';
 import '../../../../../../core/presentation/presentation_exports.dart';
 import '../../../../domain/entities/workout.dart';
 import '../../../../domain/enums/distance_unit.dart';
@@ -12,6 +14,8 @@ class WorkoutRow extends StatelessWidget {
     required this.unit,
     required this.now,
     required this.onTap,
+    required this.onEdit,
+    required this.onDelete,
     super.key,
   });
 
@@ -19,6 +23,8 @@ class WorkoutRow extends StatelessWidget {
   final DistanceUnit unit;
   final DateTime now;
   final VoidCallback onTap;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +77,30 @@ class WorkoutRow extends StatelessWidget {
                         style: detailStyle?.copyWith(
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
+                      ),
+                    ],
+                  ),
+                ),
+                Semantics(
+                  identifier: '${identifier}_menu',
+                  child: PopupMenuButton<bool>(
+                    key: Key('${identifier}_menu'),
+                    tooltip: LocaleKeys.features_exercise_manage_more.tr(),
+                    icon: Icon(
+                      Icons.more_vert_rounded,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                    onSelected: (edit) => edit ? onEdit() : onDelete(),
+                    itemBuilder: (context) => [
+                      PopupMenuItem<bool>(
+                        key: Key('${identifier}_edit'),
+                        value: true,
+                        child: Text(LocaleKeys.common_words_edit.tr()),
+                      ),
+                      PopupMenuItem<bool>(
+                        key: Key('${identifier}_delete'),
+                        value: false,
+                        child: Text(LocaleKeys.common_words_delete.tr()),
                       ),
                     ],
                   ),

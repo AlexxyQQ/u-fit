@@ -35,6 +35,36 @@ class WorkoutScreen extends StatelessWidget implements AutoRouteWrapper {
     child: this,
   );
 
+  Future<void> _edit(BuildContext context, WorkoutState state) async {
+    final workout = state.workout;
+    if (workout == null) {
+      return;
+    }
+    final cubit = context.read<WorkoutCubit>();
+    final edited = await WorkoutDialogs.edit(
+      context: context,
+      workout: workout,
+      unit: state.unit,
+    );
+    if (edited != null) {
+      await cubit.edit(workout: edited);
+    }
+  }
+
+  Future<void> _delete(BuildContext context, WorkoutState state) async {
+    final workout = state.workout;
+    if (workout == null) {
+      return;
+    }
+    final cubit = context.read<WorkoutCubit>();
+    if (await WorkoutDialogs.confirmDelete(
+      context: context,
+      workout: workout,
+    )) {
+      await cubit.delete();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     Localizations.localeOf(context);
@@ -55,6 +85,9 @@ class WorkoutScreen extends StatelessWidget implements AutoRouteWrapper {
               message: notice.message,
               tone: notice.tone,
             );
+            if (notice == WorkoutNotice.deleted) {
+              unawaited(context.router.maybePop());
+            }
           },
           builder: (context, state) {
             final workout = state.workout;
@@ -104,6 +137,12 @@ class WorkoutScreen extends StatelessWidget implements AutoRouteWrapper {
                         onSave: () => unawaited(cubit.save()),
                         onStrava: () => unawaited(cubit.shareToStrava()),
                       ),
+                      if (state.saved)
+                        WorkoutManageActions(
+                          enabled: !state.saving,
+                          onEdit: () => unawaited(_edit(context, state)),
+                          onDelete: () => unawaited(_delete(context, state)),
+                        ),
                     ],
                   ),
               ],

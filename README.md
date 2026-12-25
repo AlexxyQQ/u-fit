@@ -37,7 +37,7 @@
     </td>
     <td align="center">
       <img src="docs/screenshots/watch_faces.png" width="210" alt="Watch Faces" /><br />
-      <sub><strong>Watch Faces &amp; Studio</strong></sub>
+      <sub><strong>Watch Faces &amp; Designer</strong></sub>
     </td>
     <td align="center">
       <img src="docs/screenshots/health.png" width="210" alt="Health Reports" /><br />
@@ -62,7 +62,7 @@
 | --- | --- | --- |
 | **BLE &amp; Watch Link** | Auto-reconnect, pairing, MoYoung protocol, write circuit breaker, live BLE log | Android · iOS* |
 | **Dashboard &amp; Health** | Live face preview, battery/sync, steps, calories, distance, sleep, 5-min HR, 30-min stress, 30-day encrypted cache, BMI &amp; HR zones | Android · iOS* |
-| **Watch Faces &amp; Studio** | Slot switching, built-in gallery, photo faces, custom designer (7 local slots), RGB565 dial compiler &amp; BLE upload | Android · iOS* |
+| **Watch Faces &amp; Designer** | Slot switching, built-in gallery, photo faces, custom designer (7 local slots), RGB565 dial compiler &amp; BLE upload | Android · iOS* |
 | **Settings &amp; Utilities** | Display, alarms, reminders, daily goals, quick contacts, Find My Watch, Open-Meteo weather, camera remote, 6 themes, `en-GB` / `ne-NP` | Android · iOS* |
 | **Google Drive Backup** | Optional encrypted snapshot in private `appDataFolder` with atomic journaled restore | Android · iOS* |
 | **Notifications, Calls &amp; Media** | Native Kotlin notification listener (per-app filter &amp; sender-only mode), call alerts + reject, music/volume controls, gallery photo save, foreground keep-alive | Android only |
@@ -139,7 +139,7 @@ cp android/key.properties.example android/key.properties
 - **Template &amp; Architecture:** [`flutter_all_template`](https://github.com/AlexxyQQ) (Clean Architecture, BLoC, DI, typed routing, custom lints).
 - **Core Stack:** Flutter `3.44.1`, Dart `^3.10.4`, Android Kotlin (`NotificationListenerService`, `TelecomManager`, `AudioManager`, `MediaStore`, foreground service), iOS Swift / CoreBluetooth.
 - **Key Packages:** `flutter_bloc`, `get_it`, `injectable`, `auto_route`, `freezed`, `fpdart`, `dio`, `flutter_blue_plus`, `hive_ce`, `cryptography`, `flutter_secure_storage`, `google_sign_in`, `easy_localization`, `camera`, `geolocator`, `audioplayers`, `webview_flutter`, `file_picker`.
-- **Assets &amp; Fonts:** `Inter` &amp; `Space Grotesk` ([SIL OFL 1.1](assets/fonts/OFL-Inter.txt)), Tailwind CSS v3.4.17 (MIT, Watch Face Studio), UI sounds synthesized locally via `tool/synth_sounds.dart`.
+- **Assets &amp; Fonts:** `Inter` &amp; `Space Grotesk` ([SIL OFL 1.1](assets/fonts/OFL-Inter.txt)), UI sounds synthesized locally via `tool/synth_sounds.dart`.
 - **External APIs:** [Open-Meteo](https://open-meteo.com/) (weather &amp; geocoding, non-commercial tier) and optional Google Drive API (`drive.appdata`).
 - **Protocol Research:** Independent BLE GATT interoperability analysis of MoYoung / CRRepa on an ULTIMA Magnum E500 ([`docs/WATCH_INTEGRATION.md`](docs/WATCH_INTEGRATION.md)).
 

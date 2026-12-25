@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +22,7 @@ import 'package:ultima_companion/features/exercise/presentation/views/widgets/wo
 import 'package:ultima_companion/features/watch_settings/domain/usecases/read_watch_option_use_case.dart';
 import 'package:ultima_companion/features/watch_settings/domain/usecases/read_watch_units_use_case.dart';
 
+import '../../../helpers/workout_manage_mocks.dart';
 import '../../helpers/test_app.dart';
 
 class _Get extends Mock implements GetWorkoutUseCase {}
@@ -33,12 +35,17 @@ class _Option extends Mock implements ReadWatchOptionUseCase {}
 
 class _Units extends Mock implements ReadWatchUnitsUseCase {}
 
+class _MockRouter extends Mock implements StackRouter {}
+
 void main() {
   late _Get get;
   late _Save save;
   late _Share share;
   late _Option option;
   late _Units units;
+  late MockUpdateWorkout update;
+  late MockDeleteWorkout delete;
+  late _MockRouter router;
 
   final started = DateTime.now().subtract(const Duration(minutes: 5));
 
@@ -82,6 +89,7 @@ void main() {
   setUpAll(() {
     loadTestTranslations();
     registerFallbackValue(PoolLength.short);
+    registerFallbackValue(run());
   });
 
   setUp(() {
@@ -90,6 +98,10 @@ void main() {
     share = _Share();
     option = _Option();
     units = _Units();
+    update = MockUpdateWorkout();
+    delete = MockDeleteWorkout();
+    router = _MockRouter();
+    when(() => router.maybePop<Object?>()).thenAnswer((_) async => true);
     when(
       () => option(option: WatchOption.profile),
     ).thenAnswer((_) async => const Right([175, 70, 30, 0]));
@@ -108,6 +120,8 @@ void main() {
       getWorkout: get,
       saveWorkout: save,
       shareWorkout: share,
+      updateWorkout: update,
+      deleteWorkout: delete,
       readOption: option,
       readUnits: units,
     );
@@ -124,9 +138,13 @@ void main() {
           ),
           child: child!,
         ),
-        home: BlocProvider<WorkoutCubit>.value(
-          value: cubit,
-          child: const WorkoutScreen(id: '1'),
+        home: StackRouterScope(
+          controller: router,
+          stateHash: 0,
+          child: BlocProvider<WorkoutCubit>.value(
+            value: cubit,
+            child: const WorkoutScreen(id: '1'),
+          ),
         ),
       ),
     );
@@ -314,6 +332,8 @@ void main() {
       getWorkout: get,
       saveWorkout: save,
       shareWorkout: share,
+      updateWorkout: update,
+      deleteWorkout: delete,
       readOption: option,
       readUnits: units,
     );
@@ -483,6 +503,99 @@ void main() {
         ),
         isTrue,
       );
+    });
+  });
+
+  group('editing and deleting', () {
+    testWidgets('a workout that is not saved offers neither', (tester) async {
+      await pump(tester, run());
+
+      expect(key('workout_edit_button'), findsNothing);
+      expect(key('workout_delete_button'), findsNothing);
+    });
+
+    testWidgets('saving an edit stores the new values and shows them', (
+      tester,
+    ) async {
+      when(() => update(workout: any(named: 'workout'))).thenAnswer(
+        (invocation) async =>
+            Right(invocation.namedArguments[#workout] as Workout),
+      );
+      await pump(tester, run(saved: true));
+      await tester.tap(key('workout_edit_button'));
+      await tester.pumpAndSettle();
+      await tester.enterText(key('workout_edit_calories'), '410');
+      await tester.enterText(key('workout_edit_minutes'), '30');
+      await tester.tap(key('workout_edit_save'));
+      await tester.pumpAndSettle();
+
+      final sent =
+          verify(
+                () => update(workout: captureAny(named: 'workout')),
+              ).captured.single
+              as Workout;
+      expect([sent.calories, sent.seconds], [410, 1800]);
+      expect(sent.kilometreSplits, isEmpty);
+      expect(find.text('Workout updated'), findsOneWidget);
+      expect(find.text('410 kcal'), findsOneWidget);
+    });
+
+    testWidgets('an invalid time is refused in the sheet', (tester) async {
+      await pump(tester, run(saved: true));
+      await tester.tap(key('workout_edit_button'));
+      await tester.pumpAndSettle();
+      await tester.enterText(key('workout_edit_minutes'), '0');
+      await tester.enterText(key('workout_edit_seconds'), '0');
+      await tester.tap(key('workout_edit_save'));
+      await tester.pumpAndSettle();
+
+      expect(key('workout_edit_error'), findsOneWidget);
+      verifyNever(() => update(workout: any(named: 'workout')));
+    });
+
+    testWidgets('deleting asks first, then removes and leaves the screen', (
+      tester,
+    ) async {
+      when(() => delete(id: '1')).thenAnswer((_) async => const Right(null));
+      await pump(tester, run(saved: true));
+      await tester.tap(key('workout_delete_button'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Delete this workout?'), findsOneWidget);
+      verifyNever(() => delete(id: any(named: 'id')));
+      await tester.tap(key('workout_delete_confirm'));
+      await tester.pumpAndSettle();
+
+      verify(() => delete(id: '1')).called(1);
+      verify(() => router.maybePop<Object?>()).called(1);
+      expect(find.text('Workout deleted'), findsOneWidget);
+    });
+
+    testWidgets('backing out of the delete keeps the workout', (tester) async {
+      await pump(tester, run(saved: true));
+      await tester.tap(key('workout_delete_button'));
+      await tester.pumpAndSettle();
+      await tester.tap(key('workout_delete_cancel'));
+      await tester.pumpAndSettle();
+
+      verifyNever(() => delete(id: any(named: 'id')));
+      expect(key('workout_hero'), findsOneWidget);
+    });
+
+    testWidgets('a failed delete stays on the screen and says so', (
+      tester,
+    ) async {
+      when(
+        () => delete(id: '1'),
+      ).thenAnswer((_) async => const Left(Failure.unknown()));
+      await pump(tester, run(saved: true));
+      await tester.tap(key('workout_delete_button'));
+      await tester.pumpAndSettle();
+      await tester.tap(key('workout_delete_confirm'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Could not delete this workout'), findsOneWidget);
+      verifyNever(() => router.maybePop<Object?>());
     });
   });
 }

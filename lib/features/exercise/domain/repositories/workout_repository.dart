@@ -28,4 +28,8 @@ abstract interface class IWorkoutRepository {
   ResultFuture<Workout> saveWorkout({required String id});
 
   ResultFuture<Workout> shareToStrava({required String id});
+
+  ResultFuture<Workout> updateWorkout({required Workout workout});
+
+  ResultFuture<void> deleteWorkout({required String id});
 }

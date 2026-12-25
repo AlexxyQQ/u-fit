@@ -5,6 +5,7 @@ import 'package:ultima_companion/core/services/watch_link/domain/enums/watch_opt
 import 'package:ultima_companion/features/about_you/presentation/bloc/about_you_cubit.dart';
 import 'package:ultima_companion/features/health/domain/entities/health_day.dart';
 import 'package:ultima_companion/features/health/domain/usecases/get_health_history_use_case.dart';
+import 'package:ultima_companion/features/health/domain/usecases/observe_health_history_use_case.dart';
 import 'package:ultima_companion/features/health/domain/usecases/sync_health_history_use_case.dart';
 import 'package:ultima_companion/features/watch_settings/domain/usecases/read_step_goal_use_case.dart';
 import 'package:ultima_companion/features/watch_settings/domain/usecases/read_watch_option_use_case.dart';
@@ -23,6 +24,8 @@ class AboutYouHistoryMock extends Mock implements GetHealthHistoryUseCase {}
 
 class AboutYouSyncMock extends Mock implements SyncHealthHistoryUseCase {}
 
+class AboutYouObserveMock extends Mock implements ObserveHealthHistoryUseCase {}
+
 class AboutYouHarness {
   AboutYouHarness({
     List<int> profile = const [175, 70, 25, 0],
@@ -31,6 +34,7 @@ class AboutYouHarness {
   }) {
     registerFallbackValue(WatchOption.profile);
     when(() => history()).thenReturn(saved);
+    when(() => observe()).thenAnswer((_) => const Stream.empty());
     when(
       () => read(option: any(named: 'option')),
     ).thenAnswer((_) async => Right(profile));
@@ -51,6 +55,7 @@ class AboutYouHarness {
   final AboutYouSetGoalMock setGoal = AboutYouSetGoalMock();
   final AboutYouHistoryMock history = AboutYouHistoryMock();
   final AboutYouSyncMock sync = AboutYouSyncMock();
+  final AboutYouObserveMock observe = AboutYouObserveMock();
 
   AboutYouCubit cubit() => AboutYouCubit(
     readOption: read,
@@ -58,6 +63,7 @@ class AboutYouHarness {
     readStepGoal: readGoal,
     setStepGoal: setGoal,
     getHistory: history,
+    observeHistory: observe,
     syncHistory: sync,
   );
 }

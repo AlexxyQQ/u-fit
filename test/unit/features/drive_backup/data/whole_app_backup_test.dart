@@ -23,7 +23,6 @@ import 'package:ultima_companion/features/permission/domain/enums/app_permission
 import 'package:ultima_companion/features/phone_events/data/data_sources/local/forwarding_settings_local_data_source_impl.dart';
 import 'package:ultima_companion/features/phone_events/domain/entities/forwarding_settings.dart';
 import 'package:ultima_companion/features/watch_faces/data/repositories/companion_face_slots_repository_impl.dart';
-import 'package:ultima_companion/features/watch_faces/data/repositories/custom_face_drafts_repository_impl.dart';
 import 'package:ultima_companion/features/watch_faces/domain/entities/face_background.dart';
 import 'package:ultima_companion/features/watch_faces/domain/entities/face_design.dart';
 import 'package:ultima_companion/features/watch_settings/data/repositories/watch_settings_repository_impl.dart';
@@ -271,11 +270,7 @@ void main() {
       ),
     );
     const drafts = '[{"name":"Draft","photo":"AAEC"}]';
-    _value(
-      await CustomFaceDraftsRepositoryImpl(
-        store: phone.preferences,
-      ).save(json: drafts),
-    );
+    phone.preferences.values['session.watch_faces.custom_drafts'] = drafts;
 
     await moveToOtherPhone();
 
@@ -286,9 +281,7 @@ void main() {
     expect(slot.design!.name, 'Mine');
     expect(slot.design!.background.photo, design.background.photo);
     expect(
-      _value(
-        await CustomFaceDraftsRepositoryImpl(store: other.preferences).load(),
-      ),
+      other.preferences.values['session.watch_faces.custom_drafts'],
       drafts,
     );
   });

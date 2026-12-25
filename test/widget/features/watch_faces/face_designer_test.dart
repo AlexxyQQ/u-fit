@@ -279,12 +279,7 @@ void main() {
     final apply = rect(find.byKey(const Key('face_designer_apply_button')));
     expect(apply.height, greaterThanOrEqualTo(46));
     expect(apply.width, 336);
-    expect(
-      800 -
-          apply.bottom -
-          rect(find.byKey(const Key('face_designer_previous'))).height,
-      14,
-    );
+    expect(800 - apply.bottom, 14);
   });
 
   for (final (name, size, scale) in [

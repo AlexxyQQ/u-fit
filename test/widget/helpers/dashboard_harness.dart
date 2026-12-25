@@ -11,6 +11,7 @@ import 'package:ultima_companion/features/exercise/presentation/bloc/exercise_bl
 import 'package:ultima_companion/features/exercise/presentation/enums/exercise_status.dart';
 import 'package:ultima_companion/features/health/domain/entities/health_day.dart';
 import 'package:ultima_companion/features/health/domain/usecases/get_health_history_use_case.dart';
+import 'package:ultima_companion/features/health/domain/usecases/observe_health_history_use_case.dart';
 import 'package:ultima_companion/features/health/domain/usecases/sync_health_history_use_case.dart';
 import 'package:ultima_companion/features/home/presentation/bloc/watch_dashboard_cubit.dart';
 import 'package:ultima_companion/features/phone_events/presentation/bloc/phone_events_bloc.dart';
@@ -50,6 +51,9 @@ class DashboardLive extends Mock implements ObserveFaceLiveDataUseCase {}
 class DashboardHistory extends Mock implements GetHealthHistoryUseCase {}
 
 class DashboardSync extends Mock implements SyncHealthHistoryUseCase {}
+
+class DashboardObserveHistory extends Mock
+    implements ObserveHealthHistoryUseCase {}
 
 class DashboardGoal extends Mock implements ReadStepGoalUseCase {}
 
@@ -96,6 +100,7 @@ class DashboardHarness {
       () => exercise.state,
     ).thenReturn(const ExerciseState(status: ExerciseStatus.ready));
     when(() => history()).thenReturn(saved);
+    when(() => observeHistory()).thenAnswer((_) => const Stream.empty());
     when(() => sync()).thenAnswer((_) async => const Left(Failure.unknown()));
     when(() => goal()).thenAnswer((_) async => const Left(Failure.unknown()));
     when(() => find()).thenAnswer((_) async => const Right(null));
@@ -126,6 +131,7 @@ class DashboardHarness {
   final DashboardRestore restore = DashboardRestore();
   final DashboardKeep keep = DashboardKeep();
   final DashboardObserveFace observeFace = DashboardObserveFace();
+  final DashboardObserveHistory observeHistory = DashboardObserveHistory();
 
   GetIt register(GetIt locator) {
     DriveBackupCubitStub.register(locator);
@@ -141,6 +147,7 @@ class DashboardHarness {
         () => WatchDashboardCubit(
           getHistory: history,
           syncHistory: sync,
+          observeHistory: observeHistory,
           readStepGoal: goal,
           readOption: option,
           findWatch: find,

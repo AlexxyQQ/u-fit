@@ -95,7 +95,10 @@
     "steps": "steps",
     "stepGoal": "Step goal",
     "shapes": "shapes",
-    "watchDeviceProbe": "Watch device probe"
+    "watchDeviceProbe": "Watch device probe",
+    "edit": {
+      "notSet": "Not set"
+    }
   },
   "features": {
     "permission": {
@@ -372,7 +375,9 @@
           "forgetButton": "Forget this watch",
           "forgetTitle": "Forget this watch?",
           "forgetBody": "You will have to pair it again. Your history and saved designs stay on this phone.",
-          "forgetConfirm": "Forget watch"
+          "forgetConfirm": "Forget watch",
+          "backgroundTitle": "Keep syncing in the background",
+          "backgroundDetail": "Battery saver can stop the link to your watch. Tap to allow."
         }
       },
       "dashboard": {
@@ -679,7 +684,6 @@
         "offline": "Watch not connected",
         "reset": "Reset: {part}",
         "copyToast": "Editing a copy of {name}",
-        "previousStudio": "Open previous studio",
         "stillNote": "Your watch shows this as a still picture with the time. Hands and live readings are not possible.",
         "parts": {
           "start": "Start",
@@ -849,42 +853,12 @@
         "apply": "Apply"
       },
       "editor": {
-        "photoZoom": "Photo zoom",
-        "connectToInstall": "Connect your watch to apply this design.",
         "unsupported": "The connected watch has not reported support for this face format.",
-        "presets": "Starting designs",
         "name": "Design name",
-        "colors": {
-          "white": "White",
-          "black": "Black",
-          "red": "Red",
-          "orange": "Orange",
-          "yellow": "Yellow",
-          "green": "Green",
-          "blue": "Blue",
-          "purple": "Purple"
-        },
-        "title": "Design a watch face",
-        "newDraft": "New design",
-        "save": "Save design",
-        "saved": "Design saved",
-        "delete": "Delete design",
         "photo": "Choose a photo",
         "removePhoto": "Remove photo",
-        "timePosition": "Time position",
-        "top": "Top",
-        "center": "Center",
-        "bottom": "Bottom",
-        "style": "Time style",
-        "regular": "Regular",
-        "bold": "Bold",
-        "color": "Time color",
-        "background": "Background color",
-        "install": "Apply to watch",
-        "drafts": "Saved designs",
         "unnamed": "Untitled design",
-        "error": "Could not complete this action",
-        "photoError": "Could not read this photo"
+        "error": "Could not complete this action"
       },
       "refresh": "Refresh",
       "slot": "Slot {slot}",
@@ -903,19 +877,6 @@
         "uploadDone": "Upload accepted by the watch",
         "uploadCancelled": "Upload cancelled",
         "failed": "That did not work. See the watch log."
-      },
-      "studio": {
-        "savedApplyLater": "Saved to slot. Use Apply in Saved face slots to update the watch.",
-        "title": "Watch face studio",
-        "legacy": "Open previous editor",
-        "saveTitle": "Save to companion slot",
-        "disclosure": "Live time uses the dial layout. Artwork, decorative hands, date and sample sensor values are saved as a still image.",
-        "slot": "Slot",
-        "save": "Save",
-        "cancel": "Cancel",
-        "saved": "Face saved to companion slot",
-        "error": "Could not prepare or save this face",
-        "loading": "Loading studio"
       },
       "photoStyle": {
         "title": "Photo face style (face 5)",
@@ -1238,6 +1199,45 @@
         "medium": "Medium",
         "high": "High",
         "gauge": "Stress estimate {score} out of 100: {level}."
+      },
+      "edit": {
+        "editTitle": "Edit {metric} · {day}",
+        "note": "Saving replaces the timed readings for this day. Your changes stay when you sync.",
+        "deleteMetric": "Delete {metric}",
+        "deleteDay": "Delete day",
+        "confirmMetricTitle": "Delete {metric} for {day}?",
+        "confirmMetricBody": "This clears it on this phone only. Your watch keeps its own copy, and it will not come back when you sync.",
+        "confirmDayTitle": "Delete {day}?",
+        "confirmDayBody": "This removes every reading saved for this day on this phone. Your watch is not changed, and the day will not come back when you sync.",
+        "edited": "Changes saved",
+        "metricDeleted": "{metric} deleted",
+        "dayDeleted": "Day deleted",
+        "failed": "Could not save that change",
+        "actions": "Actions for {day}",
+        "field": {
+          "steps": "Steps",
+          "distance": "Distance (km)",
+          "calories": "Calories (kcal)",
+          "deep": "Deep sleep (min)",
+          "light": "Light sleep (min)",
+          "rem": "REM sleep (min)",
+          "awake": "Awake (min)",
+          "bedtime": "Bedtime",
+          "wake": "Woke up",
+          "low": "Lowest (bpm)",
+          "average": "Average (bpm)",
+          "high": "Highest (bpm)",
+          "stress": "Stress score",
+          "systolic": "Systolic (mmHg)",
+          "diastolic": "Diastolic (mmHg)",
+          "oxygen": "Blood oxygen (%)"
+        },
+        "error": {
+          "sleepLong": "Sleep stages add up to more than 24 hours",
+          "sleepTimes": "Set both bedtime and wake-up time, or neither",
+          "heartOrder": "Lowest must not be above average, and average must not be above highest",
+          "pressureOrder": "Diastolic must be lower than systolic"
+        }
       }
     },
     "onboarding": {
@@ -1570,10 +1570,36 @@
         "saveFailed": "Could not save this workout",
         "notFound": "Workout not found",
         "stravaLater": "Strava upload arrives in a later update",
-        "locationOff": "Location is off. Time and heart rate still record."
+        "locationOff": "Location is off. Time and heart rate still record.",
+        "edited": "Workout updated",
+        "editFailed": "Could not update this workout",
+        "deleted": "Workout deleted",
+        "deleteFailed": "Could not delete this workout"
       },
       "errors": {
         "startFailed": "Could not start the workout"
+      },
+      "manage": {
+        "editTitle": "Edit workout",
+        "more": "Workout options",
+        "deleteTitle": "Delete this workout?",
+        "deleteBody": "This removes {sport}, {when}, from this phone. It cannot be undone.",
+        "field": {
+          "minutes": "Minutes",
+          "seconds": "Seconds",
+          "distanceKm": "Distance (km)",
+          "distanceMi": "Distance (mi)",
+          "laps": "Laps",
+          "steps": "Steps",
+          "calories": "Calories (kcal)",
+          "heartAverage": "Average heart rate (bpm)",
+          "heartHigh": "Highest heart rate (bpm)"
+        },
+        "error": {
+          "heartOrder": "Highest heart rate must not be below the average",
+          "heartBoth": "Enter both heart rates, or leave both empty",
+          "timeZero": "Time must be at least one second"
+        }
       }
     }
   }

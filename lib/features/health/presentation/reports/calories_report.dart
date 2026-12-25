@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../../config/constants/gen/locale_keys.g.dart';
 import '../../../../core/presentation/presentation_exports.dart';
 import '../../domain/entities/health_day.dart';
+import '../../domain/enums/health_section.dart';
 import '../bloc/health_report_cubit.dart';
 import '../enums/report_style.dart';
 import 'health_report.dart';
@@ -22,6 +23,25 @@ class CaloriesReport extends HealthReport {
 
   @override
   Color tint({required ColorScheme scheme}) => TintColors.calories;
+
+  @override
+  HealthSection get section => HealthSection.calories;
+
+  @override
+  List<EditField> fields({required HealthDay day}) => [
+    EditField(
+      id: 'calories',
+      label: LocaleKeys.features_health_edit_field_calories.tr(),
+      value: day.calories,
+      max: 20000,
+    ),
+  ];
+
+  @override
+  HealthDay compose({
+    required DateTime date,
+    required Map<String, int?> values,
+  }) => HealthDay(date: date, calories: values['calories']);
 
   @override
   int? value({required HealthDay day}) => day.calories;

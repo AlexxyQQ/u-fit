@@ -11,6 +11,7 @@ class ExerciseState extends Equatable {
     this.weightKg = defaultWeightKg,
     this.starting = false,
     this.failure,
+    this.notice,
   });
 
   static const int defaultWeightKg = 70;
@@ -24,6 +25,7 @@ class ExerciseState extends Equatable {
   final int weightKg;
   final bool starting;
   final Failure? failure;
+  final WorkoutNotice? notice;
 
   List<Workout> get sorted => sort.apply(workouts);
 
@@ -100,6 +102,7 @@ class ExerciseState extends Equatable {
     int? weightKg,
     bool? starting,
     Failure? Function()? failure,
+    WorkoutNotice? Function()? notice,
   }) => ExerciseState(
     status: status ?? this.status,
     sport: sport ?? this.sport,
@@ -110,6 +113,7 @@ class ExerciseState extends Equatable {
     weightKg: weightKg ?? this.weightKg,
     starting: starting ?? this.starting,
     failure: failure == null ? this.failure : failure(),
+    notice: notice == null ? this.notice : notice(),
   );
 
   @override
@@ -123,5 +127,6 @@ class ExerciseState extends Equatable {
     weightKg,
     starting,
     failure,
+    notice,
   ];
 }

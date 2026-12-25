@@ -42,13 +42,13 @@ void main() {
     'features/phone_events/data/data_sources/local/forwarding_settings_local_data_source_impl.dart',
     'features/watch_connection/data/data_sources/local/watch_local_data_source_impl.dart',
     'features/watch_faces/data/repositories/companion_face_slots_repository_impl.dart',
-    'features/watch_faces/data/repositories/custom_face_drafts_repository_impl.dart',
     'features/watch_settings/data/repositories/watch_settings_repository_impl.dart',
     'features/weather/data/repositories/weather_repository_impl.dart',
     'core/generic/data/json_collection_store.dart',
   };
 
   const notKeys = {'slot.json'};
+  const retiredKeys = {'session.watch_faces.custom_drafts'};
 
   List<({String path, String source})> storageFiles() => [
     for (final file in Directory('lib').listSync(recursive: true))
@@ -111,7 +111,12 @@ void main() {
   test('every backed up key still exists in the app', () {
     final keys = {for (final file in storageFiles()) ...keysIn(file.source)};
 
-    expect(keys, containsAll(BackupKeyPolicy.included.keys));
+    expect(
+      keys,
+      containsAll(
+        BackupKeyPolicy.included.keys.toSet().difference(retiredKeys),
+      ),
+    );
     expect(keys, containsAll(BackupKeyPolicy.includedPrefixes.keys));
   });
 

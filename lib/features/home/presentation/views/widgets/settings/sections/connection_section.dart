@@ -6,6 +6,7 @@ import '../../../../../../../config/constants/gen/locale_keys.g.dart';
 import '../../../../../../../core/presentation/presentation_exports.dart';
 import '../../../../../../watch_connection/presentation/bloc/watch_connection_bloc.dart';
 import '../widgets_exports.dart';
+import 'background_run_row.dart';
 
 class ConnectionSettingsSection extends StatelessWidget {
   const ConnectionSettingsSection({super.key});
@@ -54,6 +55,7 @@ class ConnectionSettingsSection extends StatelessWidget {
             ),
           ],
         ),
+        const BackgroundRunRow(),
       ],
     );
   }

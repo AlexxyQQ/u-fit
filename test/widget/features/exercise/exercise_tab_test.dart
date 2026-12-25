@@ -26,6 +26,7 @@ import 'package:ultima_companion/features/home/presentation/views/screens/exerci
 import 'package:ultima_companion/features/watch_settings/domain/usecases/read_watch_option_use_case.dart';
 import 'package:ultima_companion/features/watch_settings/domain/usecases/read_watch_units_use_case.dart';
 
+import '../../../helpers/workout_manage_mocks.dart';
 import '../../helpers/test_app.dart';
 
 class _MockRouter extends Mock implements StackRouter {}
@@ -47,6 +48,18 @@ void main() {
     loadTestTranslations();
     registerFallbackValue(
       const StartWorkoutParams(sport: SportKind.run, weightKg: 70),
+    );
+    registerFallbackValue(
+      Workout(
+        id: 'x',
+        sport: SportKind.run,
+        startedAt: DateTime(2026),
+        seconds: 1,
+        meters: 0,
+        steps: 0,
+        calories: 0,
+        saved: true,
+      ),
     );
   });
 
@@ -87,6 +100,8 @@ void main() {
   late _StartWorkout startWorkout;
   late _ReadOption readOption;
   late _ReadUnits readUnits;
+  late MockUpdateWorkout update;
+  late MockDeleteWorkout delete;
   late StreamController<List<Workout>> workoutsStream;
   late StreamController<LiveWorkout?> liveStream;
 
@@ -98,6 +113,8 @@ void main() {
     startWorkout = _StartWorkout();
     readOption = _ReadOption();
     readUnits = _ReadUnits();
+    update = MockUpdateWorkout();
+    delete = MockDeleteWorkout();
     workoutsStream = StreamController<List<Workout>>.broadcast();
     liveStream = StreamController<LiveWorkout?>.broadcast();
 
@@ -128,6 +145,8 @@ void main() {
           observeWorkouts: observeWorkouts,
           observeLive: observeLive,
           startWorkout: startWorkout,
+          updateWorkout: update,
+          deleteWorkout: delete,
           readOption: readOption,
           readUnits: readUnits,
         ),
@@ -286,5 +305,77 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('exercise_workout_w2')), findsOneWidget);
+  });
+
+  group('managing saved workouts from the list', () {
+    Future<void> openMenu(WidgetTester tester, String id) async {
+      await tester.tap(find.byKey(Key('exercise_workout_${id}_menu')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('editing from the menu saves the new calories', (tester) async {
+      when(
+        () => update(workout: any(named: 'workout')),
+      ).thenAnswer((_) async => Right(first));
+      await pumpTab(tester);
+      await openMenu(tester, 'w1');
+      await tester.tap(find.byKey(const Key('exercise_workout_w1_edit')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('workout_edit_calories')),
+        '222',
+      );
+      await tester.tap(find.byKey(const Key('workout_edit_save')));
+      await tester.pumpAndSettle();
+
+      final sent =
+          verify(
+                () => update(workout: captureAny(named: 'workout')),
+              ).captured.single
+              as Workout;
+      expect([sent.id, sent.calories], ['w1', 222]);
+      expect(find.text('Workout updated'), findsOneWidget);
+    });
+
+    testWidgets('deleting from the menu asks first and then removes it', (
+      tester,
+    ) async {
+      when(() => delete(id: 'w2')).thenAnswer((_) async => const Right(null));
+      await pumpTab(tester);
+      await openMenu(tester, 'w2');
+      await tester.tap(find.byKey(const Key('exercise_workout_w2_delete')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Delete this workout?'), findsOneWidget);
+      verifyNever(() => delete(id: any(named: 'id')));
+      await tester.tap(find.byKey(const Key('workout_delete_confirm')));
+      await tester.pumpAndSettle();
+
+      verify(() => delete(id: 'w2')).called(1);
+      expect(find.text('Workout deleted'), findsOneWidget);
+    });
+
+    testWidgets('the list follows a deletion announced by the repository', (
+      tester,
+    ) async {
+      await pumpTab(tester);
+      workoutsStream.add([first]);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('exercise_workout_w2')), findsNothing);
+      expect(find.byKey(const Key('exercise_workout_w1')), findsOneWidget);
+    });
+
+    testWidgets('cancelling the delete keeps the workout', (tester) async {
+      await pumpTab(tester);
+      await openMenu(tester, 'w2');
+      await tester.tap(find.byKey(const Key('exercise_workout_w2_delete')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('workout_delete_cancel')));
+      await tester.pumpAndSettle();
+
+      verifyNever(() => delete(id: any(named: 'id')));
+      expect(find.byKey(const Key('exercise_workout_w2')), findsOneWidget);
+    });
   });
 }

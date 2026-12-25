@@ -230,6 +230,23 @@ class WorkoutRepositoryImpl implements IWorkoutRepository {
   ResultFuture<Workout> shareToStrava({required String id}) =>
       _guarded(() => _persist(id: id));
 
+  @override
+  ResultFuture<Workout> updateWorkout({required Workout workout}) =>
+      _guarded(() async {
+        await _stored(id: workout.id);
+        await _store.upsert(item: WorkoutModel.fromEntity(workout));
+        _changes.add(await _readSaved());
+        return workout;
+      });
+
+  @override
+  ResultFuture<void> deleteWorkout({required String id}) => _guarded(() async {
+    if (!await _store.delete(id: id)) {
+      throw NotFoundException(debugMessage: 'Workout $id');
+    }
+    _changes.add(await _readSaved());
+  });
+
   LiveWorkout _requireLive() {
     final current = _live.value;
     if (current == null) {
@@ -359,6 +376,10 @@ class WorkoutRepositoryImpl implements IWorkoutRepository {
     if (pending != null && pending.id == id) {
       return pending;
     }
+    return _stored(id: id);
+  }
+
+  Future<Workout> _stored({required String id}) async {
     try {
       return (await _store.read(id: id)).toEntity();
     } on CacheMissException catch (e) {

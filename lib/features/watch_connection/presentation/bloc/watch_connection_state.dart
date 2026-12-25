@@ -9,6 +9,7 @@ final class WatchConnectionState extends Equatable {
     this.remembered,
     this.failedAction,
     this.failure,
+    this.backgroundUnrestricted = true,
   });
 
   final WatchLinkState link;
@@ -18,6 +19,8 @@ final class WatchConnectionState extends Equatable {
   final RememberedWatch? remembered;
   final WatchConnectionAction? failedAction;
   final Failure? failure;
+
+  final bool backgroundUnrestricted;
 
   bool get isLinkActive => link.status.isActive;
 
@@ -108,6 +111,7 @@ final class WatchConnectionState extends Equatable {
     RememberedWatch? Function()? remembered,
     WatchConnectionAction? Function()? failedAction,
     Failure? Function()? failure,
+    bool? backgroundUnrestricted,
   }) => WatchConnectionState(
     link: link ?? this.link,
     session: session ?? this.session,
@@ -116,6 +120,8 @@ final class WatchConnectionState extends Equatable {
     remembered: remembered != null ? remembered() : this.remembered,
     failedAction: failedAction != null ? failedAction() : this.failedAction,
     failure: failure != null ? failure() : this.failure,
+    backgroundUnrestricted:
+        backgroundUnrestricted ?? this.backgroundUnrestricted,
   );
 
   WatchConnectionState failed({
@@ -135,5 +141,6 @@ final class WatchConnectionState extends Equatable {
     remembered,
     failedAction,
     failure,
+    backgroundUnrestricted,
   ];
 }

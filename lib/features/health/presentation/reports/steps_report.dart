@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../../config/constants/gen/locale_keys.g.dart';
 import '../../../../core/presentation/presentation_exports.dart';
 import '../../domain/entities/health_day.dart';
+import '../../domain/enums/health_section.dart';
 import '../bloc/health_report_cubit.dart';
 import '../enums/report_style.dart';
 import 'health_report.dart';
@@ -22,6 +23,37 @@ class StepsReport extends HealthReport {
 
   @override
   Color tint({required ColorScheme scheme}) => scheme.primary;
+
+  @override
+  HealthSection get section => HealthSection.steps;
+
+  @override
+  List<EditField> fields({required HealthDay day}) => [
+    EditField(
+      id: 'steps',
+      label: LocaleKeys.features_health_edit_field_steps.tr(),
+      value: day.steps,
+      max: 200000,
+    ),
+    EditField(
+      id: 'distance',
+      label: LocaleKeys.features_health_edit_field_distance.tr(),
+      value: day.distanceMeters,
+      max: 500000,
+      scale: 1000,
+      optional: true,
+    ),
+  ];
+
+  @override
+  HealthDay compose({
+    required DateTime date,
+    required Map<String, int?> values,
+  }) => HealthDay(
+    date: date,
+    steps: values['steps'],
+    distanceMeters: values['distance'],
+  );
 
   @override
   int? value({required HealthDay day}) => day.steps;

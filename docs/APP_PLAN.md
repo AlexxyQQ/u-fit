@@ -187,9 +187,9 @@ flow, which both expect to land on Home.
   screens that already work, so nothing became unreachable; the Sounds switch
   lives on Settings. Still to do: Watch tab content (connection, current face,
   Health today, report pages with sorting).
-- **5 Faces.** Restyle slots, photo face, saved designs and the studio. Saved
+- **5 Faces.** Restyle slots, photo face, saved designs and the designer. Saved
   designs show no numbers (the seven stored slots are not watch faces); replace and
-  delete ask first; the studio has Undo.
+  delete ask first; the designer has Undo.
 - **6 Settings.** Collapsed groups. Watch settings, alarms, goals, contacts, app colour; child pages
   for notifications, weather, camera, About you (BMI and ranges hidden under 18),
   watch test. Replace the placeholder permission strings ("Camera Permission

@@ -85,6 +85,14 @@ class WatchConnectionRepositoryImpl implements IWatchConnectionRepository {
   ResultFuture<RememberedWatch?> remembered() =>
       guard(() async => _local.read()?.toEntity());
 
+  @override
+  ResultFuture<bool> backgroundUnrestricted() =>
+      guard(_keepAlive.isUnrestricted);
+
+  @override
+  ResultFuture<void> requestBackgroundUnrestricted() =>
+      guard(_keepAlive.requestUnrestricted);
+
   Future<void> _release() async {
     await _transport.disconnect();
     await _keepAlive.stop();

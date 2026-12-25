@@ -7,14 +7,9 @@ import '../../../bloc/face_designer_cubit.dart';
 import '../../../bloc/watch_faces_bloc.dart';
 
 class DesignerApplyBar extends StatelessWidget {
-  const DesignerApplyBar({
-    required this.state,
-    required this.onPrevious,
-    super.key,
-  });
+  const DesignerApplyBar({required this.state, super.key});
 
   final FaceDesignerState state;
-  final VoidCallback onPrevious;
 
   @override
   Widget build(BuildContext context) {
@@ -57,14 +52,6 @@ class DesignerApplyBar extends StatelessWidget {
                   }
                 }
               : null,
-        ),
-        Semantics(
-          identifier: 'face_designer_previous',
-          child: TextButton(
-            key: const Key('face_designer_previous'),
-            onPressed: faces.isUploading ? null : onPrevious,
-            child: Text('features.watchFaces.designer.previousStudio'.tr()),
-          ),
         ),
       ],
     );

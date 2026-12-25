@@ -44,7 +44,19 @@ class HealthScreen extends StatelessWidget implements AutoRouteWrapper {
   Widget build(BuildContext context) {
     return Scaffold(
       body: AppContent(
-        child: BlocBuilder<HealthReportCubit, HealthReportState>(
+        child: BlocConsumer<HealthReportCubit, HealthReportState>(
+          listenWhen: (previous, current) =>
+              current.notice != null && previous.notice != current.notice,
+          listener: (context, state) {
+            final notice = state.notice;
+            if (notice != null) {
+              ModalService.showToast(
+                context: context,
+                message: notice.message(metric: state.report.title),
+                tone: notice.tone,
+              );
+            }
+          },
           builder: (context, state) {
             return ListView(
               padding: EdgeInsets.fromLTRB(

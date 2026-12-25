@@ -117,6 +117,7 @@ class WeatherBloc extends Bloc<WeatherEvent, WeatherState> {
 
   void _onReady({required bool ready}) {
     if (ready == _ready) {
+      _requestScheduled();
       return;
     }
     _ready = ready;

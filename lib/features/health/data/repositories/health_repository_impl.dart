@@ -6,13 +6,16 @@ import 'package:injectable/injectable.dart';
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/error/guard.dart';
 import '../../../../core/error/typedef.dart';
+import '../../../../core/generic/data/async_lock.dart';
 import '../../../../core/services/watch_link/domain/entities/health_records.dart';
 import '../../../../core/services/watch_link/domain/enums/sleep_stage.dart';
 import '../../../../core/services/watch_link/domain/enums/spot_kind.dart';
 import '../../../../core/services/watch_link/domain/watch_health_protocol.dart';
 import '../../../../core/storage/key_value_stores.dart';
 import '../../domain/entities/health_day.dart';
+import '../../domain/enums/health_section.dart';
 import '../../domain/repositories/health_repository.dart';
+import '../models/health_edits_model.dart';
 
 @LazySingleton(as: IHealthRepository)
 class HealthRepositoryImpl implements IHealthRepository {
@@ -23,11 +26,13 @@ class HealthRepositoryImpl implements IHealthRepository {
        _preferences = preferences;
 
   static const String _key = 'health.days';
+  static const String editsKey = 'health.edits';
   static const int _watchDays = 7;
   static const int _keptDays = 30;
 
   final IWatchHealthProtocol _protocol;
   final IPreferencesStore _preferences;
+  final AsyncLock _lock = AsyncLock();
   final StreamController<List<HealthDay>> _changes =
       StreamController<List<HealthDay>>.broadcast();
 
@@ -84,21 +89,115 @@ class HealthRepositoryImpl implements IHealthRepository {
         debugMessage: 'The watch sent no health records',
       );
     }
-    final days = {for (final day in readSaved()) day.date: day};
-    for (final read in answered) {
-      final older = days[read.date];
-      days[read.date] = older == null ? read : read.over(older);
+    return _lock.synchronized(() async {
+      final edits = _readEdits();
+      final days = {for (final day in readSaved()) day.date: day};
+      for (final read in answered) {
+        if (edits.isDeleted(read.date)) {
+          continue;
+        }
+        final older = days[read.date];
+        final merged = (older == null ? read : read.over(older)).takeSections(
+          sections: edits.lockedOn(read.date),
+          from: older,
+        );
+        if (merged.hasData) {
+          days[read.date] = merged;
+        }
+      }
+      return _save(days: days);
+    });
+  });
+
+  @override
+  ResultFuture<List<HealthDay>> editSection({
+    required HealthDay day,
+    required HealthSection section,
+  }) => guard(
+    () => _lock.synchronized(() async {
+      final days = {for (final saved in readSaved()) saved.date: saved};
+      final base = days[day.date] ?? HealthDay(date: day.date);
+      days[day.date] = base.takeSections(sections: {section}, from: day);
+      return _save(
+        days: days,
+        edits: _readEdits().lock(date: day.date, section: section),
+      );
+    }),
+  );
+
+  @override
+  ResultFuture<List<HealthDay>> deleteSection({
+    required DateTime date,
+    required HealthSection section,
+  }) => guard(
+    () => _lock.synchronized(() async {
+      final days = {for (final saved in readSaved()) saved.date: saved};
+      final base = days[date];
+      if (base != null) {
+        days[date] = base.takeSections(sections: {section});
+      }
+      return _save(
+        days: days,
+        edits: _readEdits().lock(date: date, section: section),
+      );
+    }),
+  );
+
+  @override
+  ResultFuture<List<HealthDay>> deleteDay({required DateTime date}) => guard(
+    () => _lock.synchronized(() async {
+      final days = {for (final saved in readSaved()) saved.date: saved}
+        ..remove(date);
+      return _save(
+        days: days,
+        edits: _readEdits().erase(date: date),
+      );
+    }),
+  );
+
+  HealthEditsModel _readEdits() {
+    final stored = _preferences.getString(key: editsKey);
+    if (stored == null) {
+      return const HealthEditsModel();
     }
-    final merged = days.values.toList()
-      ..sort((a, b) => b.date.compareTo(a.date));
-    final kept = merged.take(_keptDays).toList();
+    try {
+      return HealthEditsModel.fromJson(
+        jsonDecode(stored) as Map<String, dynamic>,
+      );
+    } on FormatException {
+      return const HealthEditsModel();
+    } on TypeError {
+      return const HealthEditsModel();
+    }
+  }
+
+  Future<List<HealthDay>> _save({
+    required Map<DateTime, HealthDay> days,
+    HealthEditsModel? edits,
+  }) async {
+    final kept =
+        (days.values.where((day) => day.hasData).toList()
+              ..sort((a, b) => b.date.compareTo(a.date)))
+            .take(_keptDays)
+            .toList();
+    if (edits != null) {
+      final now = DateTime.now();
+      await _preferences.setString(
+        key: editsKey,
+        value: jsonEncode(
+          edits
+              .since(date: DateTime(now.year, now.month, now.day - _keptDays))
+              .toJson(),
+        ),
+      );
+    }
     await _preferences.setString(
       key: _key,
       value: jsonEncode([for (final day in kept) _toJson(day)]),
     );
     _changes.add(kept);
     return kept;
-  });
+  }
 
   static HealthDay summarise({
     required DateTime date,

@@ -1,7 +1,9 @@
 package com.aayus.ultima_companion
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.NotificationManager
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.ContentValues
 import android.content.Context
@@ -9,7 +11,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.os.Build
+import android.net.Uri
 import android.os.Environment
+import android.os.PowerManager
 import android.provider.MediaStore
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
@@ -62,6 +66,11 @@ object PhoneBridge {
                         WatchLinkService.stop(context)
                         result.success(null)
                     }
+                    "isUnrestricted" -> result.success(isUnrestricted(context))
+                    "requestUnrestricted" -> {
+                        requestUnrestricted(context)
+                        result.success(null)
+                    }
                     else -> result.notImplemented()
                 }
             } catch (e: RuntimeException) {
@@ -83,6 +92,27 @@ object PhoneBridge {
         )
 
         EventChannel(messenger, "ultima_companion/calls").setStreamHandler(CallStateMonitor(context))
+    }
+
+    private fun isUnrestricted(context: Context): Boolean =
+        context.getSystemService(PowerManager::class.java)
+            .isIgnoringBatteryOptimizations(context.packageName)
+
+    // One system prompt where the OS allows it, else the list of exempt apps.
+    // Neither changes vendor "autostart" or "protected apps" lists, which have no API.
+    @SuppressLint("BatteryLife")
+    private fun requestUnrestricted(context: Context) {
+        val prompt = Intent(
+            Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+            Uri.parse("package:${context.packageName}"),
+        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val list = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            context.startActivity(prompt)
+        } catch (_: ActivityNotFoundException) {
+            context.startActivity(list)
+        }
     }
 
     private fun listenerComponent(context: Context) =

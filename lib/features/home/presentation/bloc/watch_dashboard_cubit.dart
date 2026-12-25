@@ -11,6 +11,7 @@ import '../../../../core/error/failure.dart';
 import '../../../../core/services/watch_link/domain/enums/watch_option.dart';
 import '../../../health/domain/entities/health_day.dart';
 import '../../../health/domain/usecases/get_health_history_use_case.dart';
+import '../../../health/domain/usecases/observe_health_history_use_case.dart';
 import '../../../health/domain/usecases/sync_health_history_use_case.dart';
 import '../../../watch_faces/domain/entities/active_watch_face.dart';
 import '../../../watch_faces/domain/usecases/observe_active_watch_face_use_case.dart';
@@ -28,6 +29,7 @@ part 'watch_dashboard_state.dart';
 class WatchDashboardCubit extends Cubit<WatchDashboardState> {
   WatchDashboardCubit({
     required GetHealthHistoryUseCase getHistory,
+    required ObserveHealthHistoryUseCase observeHistory,
     required SyncHealthHistoryUseCase syncHistory,
     required ReadStepGoalUseCase readStepGoal,
     required ReadWatchOptionUseCase readOption,
@@ -38,17 +40,19 @@ class WatchDashboardCubit extends Cubit<WatchDashboardState> {
     required ObserveActiveWatchFaceUseCase observeFace,
   }) : _observeFace = observeFace,
        _syncHistory = syncHistory,
+       _observeHistory = observeHistory,
        _readStepGoal = readStepGoal,
        _readOption = readOption,
        _findWatch = findWatch,
        _checkSettings = checkSettings,
        _restoreSettings = restoreSettings,
        _keepSettings = keepSettings,
-       super(WatchDashboardState(days: getHistory()));
-
-  static const Duration autoSync = Duration(minutes: 15);
+       super(WatchDashboardState(days: getHistory())) {
+    _historySubscription = _observeHistory().listen(_onHistory);
+  }
 
   final SyncHealthHistoryUseCase _syncHistory;
+  final ObserveHealthHistoryUseCase _observeHistory;
   final ReadStepGoalUseCase _readStepGoal;
   final ReadWatchOptionUseCase _readOption;
   final FindWatchUseCase _findWatch;
@@ -57,6 +61,13 @@ class WatchDashboardCubit extends Cubit<WatchDashboardState> {
   final KeepWatchSettingsUseCase _keepSettings;
   final ObserveActiveWatchFaceUseCase _observeFace;
   StreamSubscription<Either<Failure, ActiveWatchFace>>? _faceSubscription;
+  StreamSubscription<List<HealthDay>>? _historySubscription;
+
+  void _onHistory(List<HealthDay> days) {
+    if (!isClosed && !state.syncing) {
+      emit(state.copyWith(days: days, syncedAt: DateTime.now()));
+    }
+  }
 
   void watchFace() {
     unawaited(_faceSubscription?.cancel());
@@ -75,6 +86,7 @@ class WatchDashboardCubit extends Cubit<WatchDashboardState> {
   @override
   Future<void> close() async {
     await _faceSubscription?.cancel();
+    await _historySubscription?.cancel();
     return super.close();
   }
 

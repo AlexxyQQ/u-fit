@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../../core/services/watch_link/domain/entities/health_records.dart';
+import '../enums/health_section.dart';
 
 /// One day of records. A null number was never read from the watch.
 class HealthDay extends Equatable {
@@ -67,6 +68,120 @@ class HealthDay extends Equatable {
       stressAverage == null &&
       systolic == null &&
       oxygen == null;
+
+  bool get hasData =>
+      steps != null ||
+      distanceMeters != null ||
+      calories != null ||
+      deepMinutes != null ||
+      lightMinutes != null ||
+      remMinutes != null ||
+      awakeMinutes != null ||
+      sleepStart != null ||
+      sleepEnd != null ||
+      heartLow != null ||
+      heartAverage != null ||
+      heartHigh != null ||
+      stressAverage != null ||
+      systolic != null ||
+      diastolic != null ||
+      oxygen != null ||
+      heartReadings.isNotEmpty ||
+      oxygenReadings.isNotEmpty ||
+      pressureReadings.isNotEmpty ||
+      stressReadings.isNotEmpty;
+
+  HealthDay takeSections({
+    required Set<HealthSection> sections,
+    HealthDay? from,
+  }) {
+    T? pick<T>(HealthSection section, T? mine, T? Function(HealthDay) theirs) =>
+        sections.contains(section)
+        ? (from == null ? null : theirs(from))
+        : mine;
+    List<SpotReading> readings(
+      HealthSection section,
+      List<SpotReading> mine,
+      List<SpotReading> Function(HealthDay) theirs,
+    ) => sections.contains(section)
+        ? (from == null ? const [] : theirs(from))
+        : mine;
+    return HealthDay(
+      date: date,
+      steps: pick(HealthSection.steps, steps, (day) => day.steps),
+      distanceMeters: pick(
+        HealthSection.steps,
+        distanceMeters,
+        (day) => day.distanceMeters,
+      ),
+      calories: pick(HealthSection.calories, calories, (day) => day.calories),
+      deepMinutes: pick(
+        HealthSection.sleep,
+        deepMinutes,
+        (day) => day.deepMinutes,
+      ),
+      lightMinutes: pick(
+        HealthSection.sleep,
+        lightMinutes,
+        (day) => day.lightMinutes,
+      ),
+      remMinutes: pick(
+        HealthSection.sleep,
+        remMinutes,
+        (day) => day.remMinutes,
+      ),
+      awakeMinutes: pick(
+        HealthSection.sleep,
+        awakeMinutes,
+        (day) => day.awakeMinutes,
+      ),
+      sleepStart: pick(
+        HealthSection.sleep,
+        sleepStart,
+        (day) => day.sleepStart,
+      ),
+      sleepEnd: pick(HealthSection.sleep, sleepEnd, (day) => day.sleepEnd),
+      heartLow: pick(HealthSection.heart, heartLow, (day) => day.heartLow),
+      heartAverage: pick(
+        HealthSection.heart,
+        heartAverage,
+        (day) => day.heartAverage,
+      ),
+      heartHigh: pick(HealthSection.heart, heartHigh, (day) => day.heartHigh),
+      heartReadings: readings(
+        HealthSection.heart,
+        heartReadings,
+        (day) => day.heartReadings,
+      ),
+      stressAverage: pick(
+        HealthSection.stress,
+        stressAverage,
+        (day) => day.stressAverage,
+      ),
+      stressReadings: readings(
+        HealthSection.stress,
+        stressReadings,
+        (day) => day.stressReadings,
+      ),
+      systolic: pick(HealthSection.pressure, systolic, (day) => day.systolic),
+      diastolic: pick(
+        HealthSection.pressure,
+        diastolic,
+        (day) => day.diastolic,
+      ),
+      pressureReadings: readings(
+        HealthSection.pressure,
+        pressureReadings,
+        (day) => day.pressureReadings,
+      ),
+      oxygen: pick(HealthSection.oxygen, oxygen, (day) => day.oxygen),
+      oxygenReadings: readings(
+        HealthSection.oxygen,
+        oxygenReadings,
+        (day) => day.oxygenReadings,
+      ),
+    );
+  }
 
   /// Keeps an earlier value where this reading has none.
   HealthDay over(HealthDay older) => HealthDay(

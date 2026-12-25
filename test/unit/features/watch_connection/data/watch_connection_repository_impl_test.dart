@@ -117,4 +117,18 @@ void main() {
 
     expect(result.isLeft(), isTrue);
   });
+
+  test(
+    'reports and requests background freedom through the keep-alive',
+    () async {
+      when(keepAlive.isUnrestricted).thenAnswer((_) async => false);
+      when(keepAlive.requestUnrestricted).thenAnswer((_) async {});
+
+      final unrestricted = await repository.backgroundUnrestricted();
+      await repository.requestBackgroundUnrestricted();
+
+      expect(unrestricted.getOrElse((_) => true), isFalse);
+      verify(keepAlive.requestUnrestricted).called(1);
+    },
+  );
 }

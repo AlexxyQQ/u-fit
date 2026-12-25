@@ -36,3 +36,11 @@ final class WatchDisconnectRequested extends WatchConnectionEvent {
 final class WatchForgetRequested extends WatchConnectionEvent {
   const WatchForgetRequested();
 }
+
+final class WatchBackgroundChecked extends WatchConnectionEvent {
+  const WatchBackgroundChecked();
+}
+
+final class WatchBackgroundRequested extends WatchConnectionEvent {
+  const WatchBackgroundRequested();
+}

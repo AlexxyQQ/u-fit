@@ -49,13 +49,7 @@ class _WatchTabScreenState extends State<WatchTabScreen> {
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(const Duration(minutes: 1), (timer) {
-      setState(() {});
-      if (timer.tick % WatchDashboardCubit.autoSync.inMinutes == 0 &&
-          context.read<WatchConnectionBloc>().state.isReady) {
-        unawaited(context.read<WatchDashboardCubit>().sync(quiet: true));
-      }
-    });
+    _timer = Timer.periodic(const Duration(minutes: 1), (_) => setState(() {}));
   }
 
   Future<void> _syncAndCheck(BuildContext context) async {

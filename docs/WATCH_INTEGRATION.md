@@ -28,11 +28,15 @@ WatchLinkService ──────────┘                IWatchKeepAliv
   auto-reconnect. It talks to `IWatchTransport` and never to the protocol.
 - `phone_events` owns what is forwarded. It calls `IWatchProtocol` only when the
   matching toggle is on and the link is connected.
-- Both blocs are app-wide and created eagerly
-  (`lib/app/providers/global_bloc_providers.dart`).
+- The connection, phone-events and weather blocs are app-wide. `AppServices`
+  (`lib/app/background/app_services.dart`) creates and starts them in
+  `Bootstrap`, and the widget tree only reads them. `WatchBackgroundSync` syncs
+  health with no screen open. See `docs/adr/0006-background-operation.md`.
 - The Flutter engine is cached for the whole process (`AppEngine.kt`), so Dart
-  keeps running after the activity closes. `WatchLinkService` is a
-  `connectedDevice` foreground service that keeps that process alive.
+  keeps running after the activity closes. `WatchLinkService` is a sticky
+  `connectedDevice` foreground service that keeps that process alive and, when
+  the system recreates the process, starts the Dart entrypoint itself.
+  `BootReceiver` restarts it after a reboot or an update.
 
 ## Protocol implementation files
 
@@ -122,13 +126,16 @@ seconds. The last 50 events are held in memory only.
 
 ## Known limits
 
-- After a reboot or a killed process, nothing is forwarded until the app is
-  opened again. The notification listener can restart the process, but it does
-  not start the Flutter engine.
+- After a reboot or a killed process the sticky service restarts the engine
+  and reconnects. A force stop (also what some vendors do on swipe-away) ends
+  the service until the app is opened. Battery optimisation can still stop it;
+  Settings offers the system exemption. Not tested on a device.
 - The official ULTIMA Fit app also holds a connection. Android lets both apps
   open the same watch, so close or force-stop the official app before judging
   what the watch does with this app's writes.
-- Android only. The iOS project has no capture or keep-alive code.
+- Android only for capture and the foreground service. On iOS the link relies on
+  `bluetooth-central`, a pending connect and state restoration. Inside
+  LiveContainer a killed guest is not relaunched.
 
 ## Building
 

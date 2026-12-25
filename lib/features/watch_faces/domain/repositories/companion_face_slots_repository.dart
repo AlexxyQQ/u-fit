@@ -6,12 +6,6 @@ import '../entities/face_design.dart';
 
 abstract interface class ICompanionFaceSlotsRepository {
   ResultFuture<List<CompanionFaceSlot>> load();
-  ResultFuture<void> save({
-    required int slot,
-    required String name,
-    required Uint8List bytes,
-    required int faceId,
-  });
   ResultFuture<void> saveDesign({
     required int slot,
     required FaceDesign design,

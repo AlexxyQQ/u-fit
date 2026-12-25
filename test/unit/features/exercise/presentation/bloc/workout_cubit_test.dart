@@ -18,6 +18,7 @@ import 'package:ultima_companion/features/exercise/presentation/enums/workout_no
 import 'package:ultima_companion/features/watch_settings/domain/usecases/read_watch_option_use_case.dart';
 import 'package:ultima_companion/features/watch_settings/domain/usecases/read_watch_units_use_case.dart';
 
+import '../../../../../helpers/workout_manage_mocks.dart';
 import '../../../../../widget/helpers/test_app.dart';
 
 class _Get extends Mock implements GetWorkoutUseCase {}
@@ -36,6 +37,8 @@ void main() {
   late _Share share;
   late _Option option;
   late _Units units;
+  late MockUpdateWorkout update;
+  late MockDeleteWorkout delete;
 
   final run = Workout(
     id: '1',
@@ -57,11 +60,27 @@ void main() {
     getWorkout: get,
     saveWorkout: save,
     shareWorkout: share,
+    updateWorkout: update,
+    deleteWorkout: delete,
     readOption: option,
     readUnits: units,
   );
 
-  setUpAll(loadTestTranslations);
+  setUpAll(() {
+    loadTestTranslations();
+    registerFallbackValue(
+      Workout(
+        id: 'x',
+        sport: SportKind.run,
+        startedAt: DateTime(2026),
+        seconds: 1,
+        meters: 0,
+        steps: 0,
+        calories: 0,
+        saved: true,
+      ),
+    );
+  });
 
   setUp(() {
     get = _Get();
@@ -69,6 +88,8 @@ void main() {
     share = _Share();
     option = _Option();
     units = _Units();
+    update = MockUpdateWorkout();
+    delete = MockDeleteWorkout();
     when(() => get(id: '1')).thenAnswer((_) async => Right(run));
     when(
       () => option(option: WatchOption.profile),
@@ -305,4 +326,97 @@ void main() {
 
     expect(stats.map((stat) => stat.identifier), ['workout_calories']);
   });
+
+  final stored = run.copyWith(saved: true);
+  final changed = stored.copyWith(seconds: 900);
+
+  blocTest<WorkoutCubit, WorkoutState>(
+    'editing a saved workout shows the new values and announces it once',
+    setUp: () => when(
+      () => update(workout: changed),
+    ).thenAnswer((_) async => Right(changed)),
+    build: build,
+    seed: () => WorkoutState(status: ExerciseStatus.ready, workout: stored),
+    act: (cubit) => cubit.edit(workout: changed),
+    expect: () => [
+      WorkoutState(status: ExerciseStatus.ready, workout: stored, saving: true),
+      WorkoutState(
+        status: ExerciseStatus.ready,
+        workout: changed,
+        notice: WorkoutNotice.edited,
+      ),
+      WorkoutState(status: ExerciseStatus.ready, workout: changed),
+    ],
+  );
+
+  blocTest<WorkoutCubit, WorkoutState>(
+    'a failed edit keeps the old workout and says so',
+    setUp: () => when(
+      () => update(workout: changed),
+    ).thenAnswer((_) async => const Left(Failure.unknown())),
+    build: build,
+    seed: () => WorkoutState(status: ExerciseStatus.ready, workout: stored),
+    act: (cubit) => cubit.edit(workout: changed),
+    expect: () => [
+      WorkoutState(status: ExerciseStatus.ready, workout: stored, saving: true),
+      WorkoutState(
+        status: ExerciseStatus.ready,
+        workout: stored,
+        notice: WorkoutNotice.editFailed,
+      ),
+      WorkoutState(status: ExerciseStatus.ready, workout: stored),
+    ],
+  );
+
+  blocTest<WorkoutCubit, WorkoutState>(
+    'a workout that is not saved cannot be edited or deleted',
+    build: build,
+    seed: () => WorkoutState(status: ExerciseStatus.ready, workout: run),
+    act: (cubit) async {
+      await cubit.edit(workout: changed);
+      await cubit.delete();
+    },
+    expect: () => const <WorkoutState>[],
+    verify: (_) {
+      verifyNever(() => update(workout: any(named: 'workout')));
+      verifyNever(() => delete(id: any(named: 'id')));
+    },
+  );
+
+  blocTest<WorkoutCubit, WorkoutState>(
+    'deleting announces the deletion once',
+    setUp: () =>
+        when(() => delete(id: '1')).thenAnswer((_) async => const Right(null)),
+    build: build,
+    seed: () => WorkoutState(status: ExerciseStatus.ready, workout: stored),
+    act: (cubit) => cubit.delete(),
+    expect: () => [
+      WorkoutState(status: ExerciseStatus.ready, workout: stored, saving: true),
+      WorkoutState(
+        status: ExerciseStatus.ready,
+        workout: stored,
+        notice: WorkoutNotice.deleted,
+      ),
+      WorkoutState(status: ExerciseStatus.ready, workout: stored),
+    ],
+  );
+
+  blocTest<WorkoutCubit, WorkoutState>(
+    'a failed delete keeps the workout and says so',
+    setUp: () => when(
+      () => delete(id: '1'),
+    ).thenAnswer((_) async => const Left(Failure.unknown())),
+    build: build,
+    seed: () => WorkoutState(status: ExerciseStatus.ready, workout: stored),
+    act: (cubit) => cubit.delete(),
+    expect: () => [
+      WorkoutState(status: ExerciseStatus.ready, workout: stored, saving: true),
+      WorkoutState(
+        status: ExerciseStatus.ready,
+        workout: stored,
+        notice: WorkoutNotice.deleteFailed,
+      ),
+      WorkoutState(status: ExerciseStatus.ready, workout: stored),
+    ],
+  );
 }

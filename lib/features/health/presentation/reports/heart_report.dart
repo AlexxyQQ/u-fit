@@ -5,6 +5,7 @@ import '../../../../config/constants/gen/locale_keys.g.dart';
 import '../../../../core/presentation/presentation_exports.dart';
 import '../../../../core/services/watch_link/domain/entities/health_records.dart';
 import '../../domain/entities/health_day.dart';
+import '../../domain/enums/health_section.dart';
 import '../bloc/health_report_cubit.dart';
 import 'health_report.dart';
 
@@ -22,6 +23,52 @@ class HeartReport extends HealthReport {
 
   @override
   Color tint({required ColorScheme scheme}) => TintColors.heart;
+
+  @override
+  HealthSection get section => HealthSection.heart;
+
+  @override
+  List<EditField> fields({required HealthDay day}) => [
+    EditField(
+      id: 'low',
+      label: LocaleKeys.features_health_edit_field_low.tr(),
+      value: day.heartLow,
+      min: 30,
+      max: 250,
+    ),
+    EditField(
+      id: 'average',
+      label: LocaleKeys.features_health_edit_field_average.tr(),
+      value: day.heartAverage,
+      min: 30,
+      max: 250,
+    ),
+    EditField(
+      id: 'high',
+      label: LocaleKeys.features_health_edit_field_high.tr(),
+      value: day.heartHigh,
+      min: 30,
+      max: 250,
+    ),
+  ];
+
+  @override
+  String? check({required Map<String, int?> values}) =>
+      values['low']! <= values['average']! &&
+          values['average']! <= values['high']!
+      ? null
+      : LocaleKeys.features_health_edit_error_heartOrder.tr();
+
+  @override
+  HealthDay compose({
+    required DateTime date,
+    required Map<String, int?> values,
+  }) => HealthDay(
+    date: date,
+    heartLow: values['low'],
+    heartAverage: values['average'],
+    heartHigh: values['high'],
+  );
 
   @override
   int? value({required HealthDay day}) => day.heartAverage;

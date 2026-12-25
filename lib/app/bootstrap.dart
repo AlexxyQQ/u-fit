@@ -19,6 +19,7 @@ import '../core/session/session.dart';
 import '../features/app_settings/domain/usecases/get_app_preferences_use_case.dart';
 import '../features/drive_backup/domain/usecases/recover_interrupted_restore_use_case.dart';
 import '../features/drive_backup/presentation/observers/drive_auto_backup_observer.dart';
+import 'background/app_services.dart';
 import 'di/service_locator.dart';
 import 'error/app_error_reporter.dart';
 import 'observers/app_bloc_observer.dart';
@@ -65,6 +66,7 @@ abstract final class Bootstrap {
         }
 
         locator<DriveAutoBackupObserver>().install();
+        locator<AppServices>().start();
 
         final startLocale = AppLocales.resolveStart(
           savedTag: locator<GetAppPreferencesUseCase>()().localeTag,

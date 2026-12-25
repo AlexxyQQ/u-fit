@@ -26,11 +26,19 @@ class WatchLinkService : Service() {
             } else {
                 startForeground(NOTIFICATION_ID, buildNotification())
             }
-        } catch (e: SecurityException) {
-            Log.w(TAG, "Bluetooth permission missing; not running in the foreground", e)
+        } catch (e: RuntimeException) {
+            // SecurityException: no Bluetooth permission. Otherwise Android refused a
+            // foreground start from the background.
+            Log.w(TAG, "Could not run in the foreground", e)
             stopSelf()
+            return START_NOT_STICKY
         }
-        return START_NOT_STICKY
+        if (!KeepAliveState.wanted(this)) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        AppEngine.ensureRunning(applicationContext)
+        return START_STICKY
     }
 
     @Suppress("DEPRECATION")
@@ -68,6 +76,7 @@ class WatchLinkService : Service() {
         private const val NOTIFICATION_ID = 1
 
         fun start(context: Context) {
+            KeepAliveState.set(context, true)
             val intent = Intent(context, WatchLinkService::class.java)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(intent)
@@ -77,6 +86,7 @@ class WatchLinkService : Service() {
         }
 
         fun stop(context: Context) {
+            KeepAliveState.set(context, false)
             context.stopService(Intent(context, WatchLinkService::class.java))
         }
     }

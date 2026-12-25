@@ -7,6 +7,7 @@ abstract final class BackupKeyPolicy {
     'prefs.has_onboarded': BackupValueKind.flag,
     'prefs.sound_on': BackupValueKind.flag,
     'health.days': BackupValueKind.json,
+    'health.edits': BackupValueKind.json,
     'weather.city': BackupValueKind.text,
     'weather.auto': BackupValueKind.flag,
     'weather.interval': BackupValueKind.text,

@@ -1,10 +1,13 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../config/constants/gen/locale_keys.g.dart';
 import '../../services/feedback/domain/enums/feedback_cue.dart';
 import '../design/app_motion.dart';
 import '../design/enums/status_tone.dart';
 import '../feedback/feedback_scope.dart';
 import '../widgets/toast_body.dart';
+import 'app_popup_dialog.dart';
 
 abstract final class ModalService {
   static const Duration toastStay = Duration(milliseconds: 2100);
@@ -93,5 +96,41 @@ abstract final class ModalService {
       barrierDismissible: barrierDismissible,
       builder: builder,
     );
+  }
+
+  static Future<bool> confirm({
+    required BuildContext context,
+    required String identifier,
+    required String title,
+    required String message,
+    required String confirmLabel,
+  }) async {
+    final confirmed = await showPopup<bool>(
+      context: context,
+      builder: (dialogContext) => AppPopupDialog(
+        title: title,
+        content: Text(message),
+        actions: [
+          TextButton(
+            key: Key('${identifier}_cancel'),
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(LocaleKeys.common_words_cancel.tr()),
+          ),
+          Semantics(
+            identifier: '${identifier}_confirm',
+            child: FilledButton(
+              key: Key('${identifier}_confirm'),
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(dialogContext).colorScheme.error,
+                foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+              ),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(confirmLabel),
+            ),
+          ),
+        ],
+      ),
+    );
+    return confirmed ?? false;
   }
 }

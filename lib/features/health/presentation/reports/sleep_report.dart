@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../../config/constants/gen/locale_keys.g.dart';
 import '../../../../core/presentation/presentation_exports.dart';
 import '../../domain/entities/health_day.dart';
+import '../../domain/enums/health_section.dart';
 import '../bloc/health_report_cubit.dart';
 import '../enums/report_style.dart';
 import 'health_report.dart';
@@ -28,6 +29,76 @@ class SleepReport extends HealthReport {
 
   @override
   Color tint({required ColorScheme scheme}) => TintColors.sleep;
+
+  @override
+  HealthSection get section => HealthSection.sleep;
+
+  @override
+  List<EditField> fields({required HealthDay day}) => [
+    EditField(
+      id: 'deep',
+      label: LocaleKeys.features_health_edit_field_deep.tr(),
+      value: day.deepMinutes,
+      max: 1440,
+    ),
+    EditField(
+      id: 'light',
+      label: LocaleKeys.features_health_edit_field_light.tr(),
+      value: day.lightMinutes ?? 0,
+      max: 1440,
+    ),
+    EditField(
+      id: 'rem',
+      label: LocaleKeys.features_health_edit_field_rem.tr(),
+      value: day.remMinutes ?? 0,
+      max: 1440,
+    ),
+    EditField(
+      id: 'awake',
+      label: LocaleKeys.features_health_edit_field_awake.tr(),
+      value: day.awakeMinutes,
+      max: 1440,
+      optional: true,
+    ),
+    EditField(
+      id: 'bedtime',
+      label: LocaleKeys.features_health_edit_field_bedtime.tr(),
+      value: day.sleepStart,
+      optional: true,
+      time: true,
+    ),
+    EditField(
+      id: 'wake',
+      label: LocaleKeys.features_health_edit_field_wake.tr(),
+      value: day.sleepEnd,
+      optional: true,
+      time: true,
+    ),
+  ];
+
+  @override
+  String? check({required Map<String, int?> values}) {
+    if (values['deep']! + values['light']! + values['rem']! > 1440) {
+      return LocaleKeys.features_health_edit_error_sleepLong.tr();
+    }
+    return (values['bedtime'] == null) != (values['wake'] == null)
+        ? LocaleKeys.features_health_edit_error_sleepTimes.tr()
+        : null;
+  }
+
+  @override
+  HealthDay compose({
+    required DateTime date,
+    required Map<String, int?> values,
+  }) => HealthDay(
+    date: date,
+    deepMinutes: values['deep'],
+    lightMinutes: values['light'],
+    remMinutes: values['rem'],
+    awakeMinutes: values['awake'],
+    sleepStart: values['bedtime'],
+    sleepEnd: values['wake'],
+  );
 
   @override
   int? value({required HealthDay day}) =>

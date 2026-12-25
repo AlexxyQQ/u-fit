@@ -5,6 +5,7 @@ import '../../../../config/constants/gen/locale_keys.g.dart';
 import '../../../../core/presentation/presentation_exports.dart';
 import '../../../../core/services/watch_link/domain/entities/health_records.dart';
 import '../../domain/entities/health_day.dart';
+import '../../domain/enums/health_section.dart';
 import 'health_report.dart';
 
 class BpReport extends HealthReport {
@@ -20,6 +21,43 @@ class BpReport extends HealthReport {
 
   @override
   Color tint({required ColorScheme scheme}) => color;
+
+  @override
+  HealthSection get section => HealthSection.pressure;
+
+  @override
+  List<EditField> fields({required HealthDay day}) => [
+    EditField(
+      id: 'systolic',
+      label: LocaleKeys.features_health_edit_field_systolic.tr(),
+      value: day.systolic,
+      min: 50,
+      max: 260,
+    ),
+    EditField(
+      id: 'diastolic',
+      label: LocaleKeys.features_health_edit_field_diastolic.tr(),
+      value: day.diastolic,
+      min: 30,
+      max: 160,
+    ),
+  ];
+
+  @override
+  String? check({required Map<String, int?> values}) =>
+      values['diastolic']! < values['systolic']!
+      ? null
+      : LocaleKeys.features_health_edit_error_pressureOrder.tr();
+
+  @override
+  HealthDay compose({
+    required DateTime date,
+    required Map<String, int?> values,
+  }) => HealthDay(
+    date: date,
+    systolic: values['systolic'],
+    diastolic: values['diastolic'],
+  );
 
   @override
   int? value({required HealthDay day}) => day.systolic;

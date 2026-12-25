@@ -15,12 +15,15 @@ import '../../domain/entities/workout.dart';
 import '../../domain/enums/distance_unit.dart';
 import '../../domain/enums/sport_kind.dart';
 import '../../domain/params/start_workout_params.dart';
+import '../../domain/usecases/delete_workout_use_case.dart';
 import '../../domain/usecases/get_workouts_use_case.dart';
 import '../../domain/usecases/observe_live_workout_use_case.dart';
 import '../../domain/usecases/observe_workouts_use_case.dart';
 import '../../domain/usecases/start_workout_use_case.dart';
+import '../../domain/usecases/update_workout_use_case.dart';
 import '../enums/exercise_status.dart';
 import '../enums/sport_kind_content.dart';
+import '../enums/workout_notice.dart';
 import '../enums/workout_sort.dart';
 import '../extensions/workout_text.dart';
 
@@ -34,12 +37,16 @@ class ExerciseBloc extends Bloc<ExerciseEvent, ExerciseState> {
     required ObserveWorkoutsUseCase observeWorkouts,
     required ObserveLiveWorkoutUseCase observeLive,
     required StartWorkoutUseCase startWorkout,
+    required UpdateWorkoutUseCase updateWorkout,
+    required DeleteWorkoutUseCase deleteWorkout,
     required ReadWatchOptionUseCase readOption,
     required ReadWatchUnitsUseCase readUnits,
   }) : _getWorkouts = getWorkouts,
        _observeWorkouts = observeWorkouts,
        _observeLive = observeLive,
        _startWorkout = startWorkout,
+       _updateWorkout = updateWorkout,
+       _deleteWorkout = deleteWorkout,
        _readOption = readOption,
        _readUnits = readUnits,
        super(ExerciseState(live: observeLive.current)) {
@@ -48,6 +55,8 @@ class ExerciseBloc extends Bloc<ExerciseEvent, ExerciseState> {
     on<ExerciseSportPicked>(_onSportPicked);
     on<ExerciseSortPicked>(_onSortPicked);
     on<ExerciseStartRequested>(_onStartRequested, transformer: sequential());
+    on<ExerciseWorkoutEdited>(_onWorkoutEdited, transformer: sequential());
+    on<ExerciseWorkoutDeleted>(_onWorkoutDeleted, transformer: sequential());
     on<ExerciseWorkoutsChanged>(_onWorkoutsChanged);
     on<ExerciseLiveChanged>(_onLiveChanged);
   }
@@ -56,6 +65,8 @@ class ExerciseBloc extends Bloc<ExerciseEvent, ExerciseState> {
   final ObserveWorkoutsUseCase _observeWorkouts;
   final ObserveLiveWorkoutUseCase _observeLive;
   final StartWorkoutUseCase _startWorkout;
+  final UpdateWorkoutUseCase _updateWorkout;
+  final DeleteWorkoutUseCase _deleteWorkout;
   final ReadWatchOptionUseCase _readOption;
   final ReadWatchUnitsUseCase _readUnits;
 
@@ -147,6 +158,35 @@ class ExerciseBloc extends Bloc<ExerciseEvent, ExerciseState> {
         state.copyWith(starting: false, live: () => live, failure: () => null),
       ),
     );
+  }
+
+  Future<void> _onWorkoutEdited(
+    ExerciseWorkoutEdited event,
+    Emitter<ExerciseState> emit,
+  ) async {
+    final result = await _updateWorkout(workout: event.workout);
+    emit(
+      state.copyWith(
+        notice: () =>
+            result.isRight() ? WorkoutNotice.edited : WorkoutNotice.editFailed,
+      ),
+    );
+    emit(state.copyWith(notice: () => null));
+  }
+
+  Future<void> _onWorkoutDeleted(
+    ExerciseWorkoutDeleted event,
+    Emitter<ExerciseState> emit,
+  ) async {
+    final result = await _deleteWorkout(id: event.id);
+    emit(
+      state.copyWith(
+        notice: () => result.isRight()
+            ? WorkoutNotice.deleted
+            : WorkoutNotice.deleteFailed,
+      ),
+    );
+    emit(state.copyWith(notice: () => null));
   }
 
   void _onWorkoutsChanged(

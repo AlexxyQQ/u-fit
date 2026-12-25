@@ -17,9 +17,11 @@ import '../../../watch_settings/domain/usecases/read_watch_units_use_case.dart';
 import '../../domain/entities/workout.dart';
 import '../../domain/enums/distance_unit.dart';
 import '../../domain/enums/sport_kind.dart';
+import '../../domain/usecases/delete_workout_use_case.dart';
 import '../../domain/usecases/get_workout_use_case.dart';
 import '../../domain/usecases/save_workout_use_case.dart';
 import '../../domain/usecases/share_workout_to_strava_use_case.dart';
+import '../../domain/usecases/update_workout_use_case.dart';
 import '../enums/exercise_status.dart';
 import '../enums/heart_zone_content.dart';
 import '../enums/sport_kind_content.dart';
@@ -37,12 +39,16 @@ class WorkoutCubit extends Cubit<WorkoutState> {
     required GetWorkoutUseCase getWorkout,
     required SaveWorkoutUseCase saveWorkout,
     required ShareWorkoutToStravaUseCase shareWorkout,
+    required UpdateWorkoutUseCase updateWorkout,
+    required DeleteWorkoutUseCase deleteWorkout,
     required ReadWatchOptionUseCase readOption,
     required ReadWatchUnitsUseCase readUnits,
   }) : _id = id,
        _getWorkout = getWorkout,
        _saveWorkout = saveWorkout,
        _shareWorkout = shareWorkout,
+       _updateWorkout = updateWorkout,
+       _deleteWorkout = deleteWorkout,
        _readOption = readOption,
        _readUnits = readUnits,
        super(const WorkoutState());
@@ -53,6 +59,8 @@ class WorkoutCubit extends Cubit<WorkoutState> {
   final GetWorkoutUseCase _getWorkout;
   final SaveWorkoutUseCase _saveWorkout;
   final ShareWorkoutToStravaUseCase _shareWorkout;
+  final UpdateWorkoutUseCase _updateWorkout;
+  final DeleteWorkoutUseCase _deleteWorkout;
   final ReadWatchOptionUseCase _readOption;
   final ReadWatchUnitsUseCase _readUnits;
 
@@ -121,16 +129,50 @@ class WorkoutCubit extends Cubit<WorkoutState> {
     _announce(result: result, notice: WorkoutNotice.stravaLater);
   }
 
+  Future<void> edit({required Workout workout}) async {
+    if (state.saving || !state.saved) {
+      return;
+    }
+    emit(state.copyWith(saving: true));
+    final result = await _updateWorkout(workout: workout);
+    if (isClosed) {
+      return;
+    }
+    _announce(
+      result: result,
+      notice: WorkoutNotice.edited,
+      failed: WorkoutNotice.editFailed,
+    );
+  }
+
+  Future<void> delete() async {
+    if (state.saving || !state.saved) {
+      return;
+    }
+    emit(state.copyWith(saving: true));
+    final result = await _deleteWorkout(id: _id);
+    if (isClosed) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        saving: false,
+        notice: () => result.isRight()
+            ? WorkoutNotice.deleted
+            : WorkoutNotice.deleteFailed,
+      ),
+    );
+    emit(state.copyWith(notice: () => null));
+  }
+
   void _announce({
     required Either<Failure, Workout> result,
     required WorkoutNotice notice,
+    WorkoutNotice failed = WorkoutNotice.saveFailed,
   }) {
     emit(
       result.fold(
-        (failure) => state.copyWith(
-          saving: false,
-          notice: () => WorkoutNotice.saveFailed,
-        ),
+        (failure) => state.copyWith(saving: false, notice: () => failed),
         (workout) => state.copyWith(
           saving: false,
           workout: () => workout,

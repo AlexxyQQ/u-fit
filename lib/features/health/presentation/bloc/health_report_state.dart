@@ -10,6 +10,7 @@ final class HealthReportState extends Equatable {
     this.age,
     this.sort = ReportSort.newest,
     this.syncing = false,
+    this.notice,
   });
 
   static const int window = 7;
@@ -23,6 +24,7 @@ final class HealthReportState extends Equatable {
   final int? age;
   final ReportSort sort;
   final bool syncing;
+  final HealthNotice? notice;
 
   static DateTime midnight(DateTime time) =>
       DateTime(time.year, time.month, time.day);
@@ -99,6 +101,7 @@ final class HealthReportState extends Equatable {
     int? age,
     ReportSort? sort,
     bool? syncing,
+    ValueGetter<HealthNotice?>? notice,
   }) => HealthReportState(
     metric: metric,
     today: today ?? this.today,
@@ -108,6 +111,7 @@ final class HealthReportState extends Equatable {
     age: age ?? this.age,
     sort: sort ?? this.sort,
     syncing: syncing ?? this.syncing,
+    notice: notice == null ? this.notice : notice(),
   );
 
   @override
@@ -120,5 +124,6 @@ final class HealthReportState extends Equatable {
     age,
     sort,
     syncing,
+    notice,
   ];
 }

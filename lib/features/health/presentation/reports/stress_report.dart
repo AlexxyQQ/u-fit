@@ -5,6 +5,7 @@ import '../../../../config/constants/gen/locale_keys.g.dart';
 import '../../../../core/presentation/presentation_exports.dart';
 import '../../../../core/services/watch_link/domain/entities/health_records.dart';
 import '../../domain/entities/health_day.dart';
+import '../../domain/enums/health_section.dart';
 import '../enums/stress_level.dart';
 import 'health_report.dart';
 
@@ -18,6 +19,25 @@ class StressReport extends HealthReport {
 
   @override
   Color tint({required ColorScheme scheme}) => color;
+
+  @override
+  HealthSection get section => HealthSection.stress;
+
+  @override
+  List<EditField> fields({required HealthDay day}) => [
+    EditField(
+      id: 'stress',
+      label: LocaleKeys.features_health_edit_field_stress.tr(),
+      value: day.stressAverage,
+      max: 100,
+    ),
+  ];
+
+  @override
+  HealthDay compose({
+    required DateTime date,
+    required Map<String, int?> values,
+  }) => HealthDay(date: date, stressAverage: values['stress']);
 
   @override
   int? value({required HealthDay day}) => day.stressAverage;

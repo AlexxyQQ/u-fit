@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:ultima_companion/core/presentation/design/enums/status_tone.dart';
@@ -96,5 +98,20 @@ void main() {
           harness.write(option: WatchOption.profile, values: [175, 70, 31, 0]),
     ).called(1);
     verifyNever(() => harness.sync());
+  });
+
+  test('shows days edited or deleted on a report page', () async {
+    final harness = AboutYouHarness();
+    final changes = StreamController<List<HealthDay>>.broadcast();
+    when(() => harness.observe()).thenAnswer((_) => changes.stream);
+    final cubit = harness.cubit();
+    final edited = HealthDay(date: DateTime(2026, 12, 14), steps: 9000);
+
+    changes.add([edited]);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(cubit.state.days, [edited]);
+    await cubit.close();
+    await changes.close();
   });
 }

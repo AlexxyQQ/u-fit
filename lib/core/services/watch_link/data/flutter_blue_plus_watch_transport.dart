@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:injectable/injectable.dart';
 import 'package:rxdart/rxdart.dart';
@@ -26,8 +27,7 @@ class FlutterBluePlusWatchTransport implements IWatchTransport {
   static const Duration _connectTimeout = Duration(seconds: 20);
   static const Duration _adapterTimeout = Duration(seconds: 3);
   static const Duration _discoveryDelay = Duration(milliseconds: 500);
-  static const Duration _reconnectDelay = Duration(seconds: 3);
-  static const Duration _maxReconnectDelay = Duration(seconds: 30);
+  static const int _noSession = -1;
 
   final WatchGattConfig _config;
   final ILoggerService _logger;
@@ -43,6 +43,8 @@ class FlutterBluePlusWatchTransport implements IWatchTransport {
   StreamSubscription<BluetoothConnectionState>? _connection;
   BluetoothDevice? _device;
   int _session = 0;
+  int _setupSession = _noSession;
+  Future<void>? _configured;
 
   @override
   WatchLinkState get linkState => _links.value;
@@ -62,6 +64,7 @@ class FlutterBluePlusWatchTransport implements IWatchTransport {
   }) => _translate(
     operation: 'startScan',
     body: () async {
+      await _configure();
       await _requireAdapterOn();
       final known = await _knownWatches();
       await FlutterBluePlus.startScan(timeout: timeout);
@@ -84,7 +87,7 @@ class FlutterBluePlusWatchTransport implements IWatchTransport {
       try {
         await _requireAdapterOn();
         await _open(device: device, session: session);
-        _watchForDrop(device: device, session: session);
+        _follow(device: device, session: session);
       } on Object {
         if (session == _session) {
           await _end();
@@ -99,9 +102,7 @@ class FlutterBluePlusWatchTransport implements IWatchTransport {
     operation: 'reconnect',
     body: () async {
       final session = await _begin(deviceId: deviceId);
-      unawaited(
-        _retry(device: _device!, session: session, delay: Duration.zero),
-      );
+      _follow(device: _device!, session: session);
     },
   );
 
@@ -153,7 +154,21 @@ class FlutterBluePlusWatchTransport implements IWatchTransport {
     },
   );
 
+  Future<void> _configure() => _configured ??= _restoreState();
+
+  Future<void> _restoreState() async {
+    if (defaultTargetPlatform != TargetPlatform.iOS) {
+      return;
+    }
+    try {
+      await FlutterBluePlus.setOptions(restoreState: true);
+    } on Exception catch (e) {
+      _logger.warning('State restoration unavailable', error: e, name: _name);
+    }
+  }
+
   Future<int> _begin({required String deviceId}) async {
+    await _configure();
     await _end();
     _device = BluetoothDevice.fromId(deviceId);
     _emit(status: WatchLinkStatus.connecting, deviceId: deviceId);
@@ -162,6 +177,7 @@ class FlutterBluePlusWatchTransport implements IWatchTransport {
 
   Future<void> _end() async {
     _session++;
+    _setupSession = _noSession;
     final device = _device;
     _device = null;
     await _connection?.cancel();
@@ -188,6 +204,14 @@ class FlutterBluePlusWatchTransport implements IWatchTransport {
       timeout: _connectTimeout,
       mtu: null,
     );
+    _setupSession = session;
+    await _setup(device: device, session: session);
+  }
+
+  Future<void> _setup({
+    required BluetoothDevice device,
+    required int session,
+  }) async {
     await Future<void>.delayed(_discoveryDelay);
     final services = await device.discoverServices();
     if (session != _session) {
@@ -206,58 +230,70 @@ class FlutterBluePlusWatchTransport implements IWatchTransport {
     _emit(status: WatchLinkStatus.connected, deviceId: device.remoteId.str);
   }
 
-  void _watchForDrop({required BluetoothDevice device, required int session}) {
+  void _follow({required BluetoothDevice device, required int session}) {
     unawaited(_connection?.cancel());
     _connection = device.connectionState.listen((state) {
-      if (session != _session ||
-          state != BluetoothConnectionState.disconnected) {
-        return;
-      }
-      unawaited(_connection?.cancel());
-      _connection = null;
-      _emit(status: WatchLinkStatus.connecting, deviceId: device.remoteId.str);
-      unawaited(
-        _retry(device: device, session: session, delay: _reconnectDelay),
-      );
-    });
-  }
-
-  Future<void> _retry({
-    required BluetoothDevice device,
-    required int session,
-    required Duration delay,
-  }) async {
-    var wait = delay;
-    while (session == _session) {
-      await _clearChannels();
-      await Future<void>.delayed(wait);
       if (session != _session) {
         return;
       }
-      try {
-        await device.disconnect(queue: false);
-        await _requireAdapterOn();
-        if (session != _session) {
-          return;
-        }
-        await _open(device: device, session: session);
-        if (session == _session) {
-          _watchForDrop(device: device, session: session);
-        }
-        return;
-      } on Exception catch (e) {
-        _logger.warning('Reconnect attempt failed', error: e, name: _name);
-        wait = _nextDelay(previous: wait);
+      switch (state) {
+        case BluetoothConnectionState.connected:
+          unawaited(_resume(device: device, session: session));
+        case BluetoothConnectionState.disconnected:
+          unawaited(_lose(device: device, session: session));
+      }
+    });
+  }
+
+  Future<void> _resume({
+    required BluetoothDevice device,
+    required int session,
+  }) async {
+    if (_setupSession == session) {
+      return;
+    }
+    _setupSession = session;
+    try {
+      await _setup(device: device, session: session);
+    } on Exception catch (e) {
+      _logger.warning('Link setup failed', error: e, name: _name);
+      if (session == _session && device.isConnected) {
+        await _end();
       }
     }
   }
 
-  Duration _nextDelay({required Duration previous}) {
-    if (previous < _reconnectDelay) {
-      return _reconnectDelay;
+  Future<void> _lose({
+    required BluetoothDevice device,
+    required int session,
+  }) async {
+    _setupSession = _noSession;
+    await _clearChannels();
+    if (session != _session) {
+      return;
     }
-    final doubled = previous * 2;
-    return doubled > _maxReconnectDelay ? _maxReconnectDelay : doubled;
+    _emit(status: WatchLinkStatus.connecting, deviceId: device.remoteId.str);
+    if (device.isAutoConnectEnabled) {
+      return;
+    }
+    try {
+      await FlutterBluePlus.adapterState
+          .where((state) => state == BluetoothAdapterState.on)
+          .first;
+      if (session != _session) {
+        return;
+      }
+      await device.connect(
+        license: License.nonprofit,
+        mtu: null,
+        autoConnect: true,
+      );
+    } on Exception catch (e) {
+      _logger.warning('Pending connect failed', error: e, name: _name);
+      if (session == _session) {
+        await _end();
+      }
+    }
   }
 
   void _index({required List<BluetoothService> services}) {

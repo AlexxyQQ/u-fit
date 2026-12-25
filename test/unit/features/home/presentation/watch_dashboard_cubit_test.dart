@@ -8,6 +8,7 @@ import 'package:ultima_companion/core/error/failure.dart';
 import 'package:ultima_companion/core/services/watch_link/domain/enums/watch_option.dart';
 import 'package:ultima_companion/features/health/domain/entities/health_day.dart';
 import 'package:ultima_companion/features/health/domain/usecases/get_health_history_use_case.dart';
+import 'package:ultima_companion/features/health/domain/usecases/observe_health_history_use_case.dart';
 import 'package:ultima_companion/features/health/domain/usecases/sync_health_history_use_case.dart';
 import 'package:ultima_companion/features/home/presentation/bloc/watch_dashboard_cubit.dart';
 import 'package:ultima_companion/features/home/presentation/enums/dashboard_notice.dart';
@@ -23,6 +24,8 @@ import 'package:ultima_companion/features/watch_settings/domain/usecases/restore
 class _History extends Mock implements GetHealthHistoryUseCase {}
 
 class _Sync extends Mock implements SyncHealthHistoryUseCase {}
+
+class _Observe extends Mock implements ObserveHealthHistoryUseCase {}
 
 class _Goal extends Mock implements ReadStepGoalUseCase {}
 
@@ -43,6 +46,8 @@ void main() {
   final read = HealthDay(date: DateTime(2026, 12, 11), steps: 6200);
   late _History history;
   late _Sync sync;
+  late _Observe observe;
+  late StreamController<List<HealthDay>> changes;
   late _Goal goal;
   late _Find find;
   late _Option option;
@@ -55,6 +60,9 @@ void main() {
     face = _Face();
     history = _History();
     sync = _Sync();
+    observe = _Observe();
+    changes = StreamController<List<HealthDay>>.broadcast();
+    when(() => observe()).thenAnswer((_) => changes.stream);
     goal = _Goal();
     find = _Find();
     option = _Option();
@@ -70,6 +78,7 @@ void main() {
   WatchDashboardCubit build() => WatchDashboardCubit(
     getHistory: history,
     syncHistory: sync,
+    observeHistory: observe,
     readStepGoal: goal,
     readOption: option,
     findWatch: find,
@@ -79,9 +88,23 @@ void main() {
     observeFace: face,
   );
 
+  tearDown(() => changes.close());
+
   test('starts with the days saved on the phone', () {
     expect(build().state.days, [saved]);
   });
+
+  test(
+    'shows days a background sync stored while the screen was open',
+    () async {
+      final cubit = build();
+      addTearDown(cubit.close);
+      changes.add([read, saved]);
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.days, [read, saved]);
+      expect(cubit.state.syncedAt, isNotNull);
+    },
+  );
 
   test(
     'follows the face the watch reports and keeps it on a failed read',

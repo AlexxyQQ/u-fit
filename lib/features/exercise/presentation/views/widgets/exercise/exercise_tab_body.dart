@@ -9,8 +9,11 @@ import '../../../../../../config/constants/gen/locale_keys.g.dart';
 import '../../../../../../config/constants/paths/app_path.dart';
 import '../../../../../../core/presentation/presentation_exports.dart';
 import '../../../../../home/presentation/views/widgets/home/widgets_exports.dart';
+import '../../../../domain/entities/workout.dart';
+import '../../../../domain/enums/distance_unit.dart';
 import '../../../bloc/exercise_bloc.dart';
 import '../../../enums/exercise_status.dart';
+import '../workout/workout_dialogs.dart';
 import 'exercise_failure_view.dart';
 import 'exercise_history_head.dart';
 import 'exercise_session_banner.dart';
@@ -20,17 +23,51 @@ import 'workout_list.dart';
 class ExerciseTabBody extends StatelessWidget {
   const ExerciseTabBody({super.key});
 
+  Future<void> _edit(
+    BuildContext context, {
+    required Workout workout,
+    required DistanceUnit unit,
+  }) async {
+    final bloc = context.read<ExerciseBloc>();
+    final edited = await WorkoutDialogs.edit(
+      context: context,
+      workout: workout,
+      unit: unit,
+    );
+    if (edited != null) {
+      bloc.add(ExerciseWorkoutEdited(edited));
+    }
+  }
+
+  Future<void> _delete(BuildContext context, {required Workout workout}) async {
+    final bloc = context.read<ExerciseBloc>();
+    if (await WorkoutDialogs.confirmDelete(
+      context: context,
+      workout: workout,
+    )) {
+      bloc.add(ExerciseWorkoutDeleted(workout.id));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     Localizations.localeOf(context);
     return AppContent(
       child: BlocConsumer<ExerciseBloc, ExerciseState>(
         listenWhen: (previous, current) =>
-            previous.starting &&
-            !current.starting &&
-            (current.live != null || current.failure != null),
+            (current.notice != null && previous.notice != current.notice) ||
+            (previous.starting &&
+                !current.starting &&
+                (current.live != null || current.failure != null)),
         listener: (context, state) {
-          if (state.live != null) {
+          final notice = state.notice;
+          if (notice != null) {
+            ModalService.showToast(
+              context: context,
+              message: notice.message,
+              tone: notice.tone,
+            );
+          } else if (state.live != null) {
             FeedbackScope.cue(context, cue: FeedbackCue.chime);
             unawaited(context.router.pushPath(AppPaths.exerciseLive));
           } else if (state.failure != null) {
@@ -111,6 +148,11 @@ class ExerciseTabBody extends StatelessWidget {
                     WorkoutList(
                       workouts: state.sorted,
                       unit: state.unit,
+                      onEdit: (workout) => unawaited(
+                        _edit(context, workout: workout, unit: state.unit),
+                      ),
+                      onDelete: (workout) =>
+                          unawaited(_delete(context, workout: workout)),
                       onSelected: (workout) => unawaited(
                         context.router.pushPath(
                           AppPaths.exerciseWorkoutPath(workout.id),

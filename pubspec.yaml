@@ -136,7 +136,6 @@ flutter:
     - assets/images/
     - assets/sounds/
     - assets/translations/
-    - assets/watch_face_studio/
 
   fonts:
     - family: Inter

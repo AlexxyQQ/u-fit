@@ -10,6 +10,7 @@ import 'package:ultima_companion/core/services/watch_link/domain/enums/watch_lin
 import 'package:ultima_companion/core/services/watch_link/domain/enums/watch_session_phase.dart';
 import 'package:ultima_companion/features/watch_connection/domain/entities/remembered_watch.dart';
 import 'package:ultima_companion/features/watch_connection/domain/repositories/watch_connection_repository.dart';
+import 'package:ultima_companion/features/watch_connection/domain/usecases/check_background_run_use_case.dart';
 import 'package:ultima_companion/features/watch_connection/domain/usecases/connect_watch_use_case.dart';
 import 'package:ultima_companion/features/watch_connection/domain/usecases/disconnect_watch_use_case.dart';
 import 'package:ultima_companion/features/watch_connection/domain/usecases/forget_watch_use_case.dart';
@@ -17,6 +18,7 @@ import 'package:ultima_companion/features/watch_connection/domain/usecases/get_r
 import 'package:ultima_companion/features/watch_connection/domain/usecases/observe_watch_link_use_case.dart';
 import 'package:ultima_companion/features/watch_connection/domain/usecases/observe_watch_session_use_case.dart';
 import 'package:ultima_companion/features/watch_connection/domain/usecases/reconnect_last_watch_use_case.dart';
+import 'package:ultima_companion/features/watch_connection/domain/usecases/request_background_run_use_case.dart';
 import 'package:ultima_companion/features/watch_connection/domain/usecases/scan_for_watches_use_case.dart';
 import 'package:ultima_companion/features/watch_connection/domain/usecases/stop_watch_scan_use_case.dart';
 import 'package:ultima_companion/features/watch_connection/presentation/bloc/watch_connection_bloc.dart';
@@ -57,6 +59,38 @@ void main() {
     reconnectLast: ReconnectLastWatchUseCase(repository: repository),
     forget: ForgetWatchUseCase(repository: repository),
     remembered: GetRememberedWatchUseCase(repository: repository),
+    checkBackgroundRun: CheckBackgroundRunUseCase(repository: repository),
+    requestBackgroundRun: RequestBackgroundRunUseCase(repository: repository),
+  );
+
+  blocTest<WatchConnectionBloc, WatchConnectionState>(
+    'asks the system whether battery saving may stop the link',
+    setUp: () => when(
+      repository.backgroundUnrestricted,
+    ).thenAnswer((_) async => const Right(false)),
+    build: build,
+    act: (bloc) => bloc.add(const WatchBackgroundChecked()),
+    expect: () => const [WatchConnectionState(backgroundUnrestricted: false)],
+  );
+
+  blocTest<WatchConnectionBloc, WatchConnectionState>(
+    'a failed background check leaves the row hidden',
+    setUp: () => when(
+      repository.backgroundUnrestricted,
+    ).thenAnswer((_) async => const Left(failure)),
+    build: build,
+    act: (bloc) => bloc.add(const WatchBackgroundChecked()),
+    expect: () => const [WatchConnectionState()],
+  );
+
+  blocTest<WatchConnectionBloc, WatchConnectionState>(
+    'opens the system battery prompt on request',
+    setUp: () => when(
+      repository.requestBackgroundUnrestricted,
+    ).thenAnswer((_) async => const Right(null)),
+    build: build,
+    act: (bloc) => bloc.add(const WatchBackgroundRequested()),
+    verify: (_) => verify(repository.requestBackgroundUnrestricted).called(1),
   );
 
   blocTest<WatchConnectionBloc, WatchConnectionState>(

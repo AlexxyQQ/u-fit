@@ -49,27 +49,27 @@ void main() {
     const repository = CompanionFaceSlotsRepositoryImpl();
     final first = Uint8List.fromList([1, 2, 3]);
     expect(
-      (await repository.save(
+      (await repository.saveDesign(
         slot: 1,
-        name: 'One',
+        design: const FaceDesign(name: 'One'),
         bytes: first,
         faceId: 101,
       )).isRight(),
       isTrue,
     );
     expect(
-      (await repository.save(
+      (await repository.saveDesign(
         slot: 7,
-        name: 'Seven',
+        design: const FaceDesign(name: 'Seven'),
         bytes: Uint8List.fromList([7]),
         faceId: 107,
       )).isRight(),
       isTrue,
     );
     expect(
-      (await repository.save(
+      (await repository.saveDesign(
         slot: 1,
-        name: 'Replacement',
+        design: const FaceDesign(name: 'Replacement'),
         bytes: Uint8List.fromList([9]),
         faceId: 109,
       )).isRight(),
@@ -84,9 +84,9 @@ void main() {
       expect(slots.last.bytes, [7]);
     });
     expect(
-      (await repository.save(
+      (await repository.saveDesign(
         slot: 8,
-        name: '',
+        design: const FaceDesign(name: ''),
         bytes: first,
         faceId: 1,
       )).isLeft(),
@@ -96,15 +96,15 @@ void main() {
   test('isolates damaged records and concurrent writes', () async {
     const repository = CompanionFaceSlotsRepositoryImpl();
     await Future.wait([
-      repository.save(
+      repository.saveDesign(
         slot: 2,
-        name: 'Two',
+        design: const FaceDesign(name: 'Two'),
         bytes: Uint8List.fromList([2]),
         faceId: 2,
       ),
-      repository.save(
+      repository.saveDesign(
         slot: 3,
-        name: 'Three',
+        design: const FaceDesign(name: 'Three'),
         bytes: Uint8List.fromList([3]),
         faceId: 3,
       ),
@@ -121,15 +121,15 @@ void main() {
   test('concurrent writes to the same slot leave a complete record', () async {
     const repository = CompanionFaceSlotsRepositoryImpl();
     final results = await Future.wait([
-      repository.save(
+      repository.saveDesign(
         slot: 1,
-        name: 'First',
+        design: const FaceDesign(name: 'First'),
         bytes: Uint8List.fromList([1]),
         faceId: 1,
       ),
-      repository.save(
+      repository.saveDesign(
         slot: 1,
-        name: 'Second',
+        design: const FaceDesign(name: 'Second'),
         bytes: Uint8List.fromList([2]),
         faceId: 2,
       ),
@@ -195,9 +195,9 @@ void main() {
   test('deletes only the chosen slot', () async {
     const repository = CompanionFaceSlotsRepositoryImpl();
     for (final slot in [1, 2]) {
-      await repository.save(
+      await repository.saveDesign(
         slot: slot,
-        name: '$slot',
+        design: FaceDesign(name: '$slot'),
         bytes: Uint8List.fromList([slot]),
         faceId: slot,
       );

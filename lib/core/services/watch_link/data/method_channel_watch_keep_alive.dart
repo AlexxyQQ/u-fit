@@ -14,17 +14,25 @@ class MethodChannelWatchKeepAlive implements IWatchKeepAlive {
   );
 
   @override
-  Future<void> start() => _invoke('start');
+  Future<void> start() => _invoke<void>('start');
 
   @override
-  Future<void> stop() => _invoke('stop');
+  Future<void> stop() => _invoke<void>('stop');
 
-  Future<void> _invoke(String method) async {
+  @override
+  Future<bool> isUnrestricted() async =>
+      defaultTargetPlatform != TargetPlatform.android ||
+      await _invoke<bool>('isUnrestricted') == true;
+
+  @override
+  Future<void> requestUnrestricted() => _invoke<void>('requestUnrestricted');
+
+  Future<T?> _invoke<T>(String method) async {
     if (defaultTargetPlatform != TargetPlatform.android) {
-      return;
+      return null;
     }
     try {
-      await channel.invokeMethod<void>(method);
+      return await channel.invokeMethod<T>(method);
     } on PlatformException catch (e, s) {
       Error.throwWithStackTrace(
         UnknownException(debugMessage: 'keep_alive.$method failed', cause: e),

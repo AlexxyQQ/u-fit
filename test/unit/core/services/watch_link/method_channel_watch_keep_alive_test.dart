@@ -21,4 +21,32 @@ void main() {
 
     await expectLater(keepAlive.start(), throwsA(isA<UnknownException>()));
   });
+
+  test('has nothing to ask on iOS, so it never nags', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+
+    expect(await keepAlive.isUnrestricted(), isTrue);
+    await expectLater(keepAlive.requestUnrestricted(), completes);
+  });
+
+  test('asks Android whether battery saving may stop the app', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    final calls = <String>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(MethodChannelWatchKeepAlive.channel, (
+          call,
+        ) async {
+          calls.add(call.method);
+          return call.method == 'isUnrestricted' ? false : null;
+        });
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(MethodChannelWatchKeepAlive.channel, null),
+    );
+
+    expect(await keepAlive.isUnrestricted(), isFalse);
+    await keepAlive.requestUnrestricted();
+
+    expect(calls, ['isUnrestricted', 'requestUnrestricted']);
+  });
 }

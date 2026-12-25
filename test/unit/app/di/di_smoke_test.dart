@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:ultima_companion/app/background/app_services.dart';
+import 'package:ultima_companion/app/background/watch_background_sync.dart';
 import 'package:ultima_companion/app/di/service_locator.dart';
 import 'package:ultima_companion/core/network/api_client.dart';
 import 'package:ultima_companion/core/services/analytics/domain/analytics_service.dart';
@@ -75,6 +77,15 @@ void main() {
     addTearDown(faces.close);
     expect(locator<IWatchConnectionRepository>(), isNotNull);
     expect(locator<IPhoneEventsRepository>(), isNotNull);
+  });
+
+  test('background services resolve once and share their blocs', () {
+    final services = locator<AppServices>();
+    addTearDown(services.connection.close);
+    addTearDown(services.phoneEvents.close);
+    addTearDown(services.weather.close);
+    expect(locator<AppServices>(), same(services));
+    expect(locator<WatchBackgroundSync>(), isNotNull);
   });
 
   test('permission module resolves', () {

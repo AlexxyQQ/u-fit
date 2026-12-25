@@ -8,9 +8,9 @@ class ConnectedAppsCubitStub extends MockCubit<ConnectedAppsState>
     implements ConnectedAppsCubit {
   static void register(GetIt locator) {
     final cubit = ConnectedAppsCubitStub();
-    when(() => cubit.state).thenReturn(
-      ConnectedAppsState(overview: ConnectedAppsOverview.initial()),
-    );
+    when(
+      () => cubit.state,
+    ).thenReturn(ConnectedAppsState(overview: ConnectedAppsOverview.initial()));
     when(cubit.load).thenAnswer((_) async {});
     locator.registerFactory<ConnectedAppsCubit>(() => cubit);
   }

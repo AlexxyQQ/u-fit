@@ -54,3 +54,21 @@ final class ExerciseLiveChanged extends ExerciseEvent {
   @override
   List<Object?> get props => [live];
 }
+
+final class ExerciseWorkoutEdited extends ExerciseEvent {
+  const ExerciseWorkoutEdited(this.workout);
+
+  final Workout workout;
+
+  @override
+  List<Object?> get props => [workout];
+}
+
+final class ExerciseWorkoutDeleted extends ExerciseEvent {
+  const ExerciseWorkoutDeleted(this.id);
+
+  final String id;
+
+  @override
+  List<Object?> get props => [id];
+}

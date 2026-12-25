@@ -6,6 +6,7 @@ import '../../../../../../core/presentation/presentation_exports.dart';
 import '../../../bloc/health_report_cubit.dart';
 import '../../../reports/report_day.dart';
 import 'report_day_picture.dart';
+import 'report_record_actions.dart';
 import 'report_stat_grid.dart';
 
 class ReportRecord extends StatelessWidget {
@@ -14,6 +15,9 @@ class ReportRecord extends StatelessWidget {
     required this.record,
     required this.open,
     required this.onToggle,
+    required this.onEdit,
+    required this.onDeleteMetric,
+    required this.onDeleteDay,
     super.key,
   });
 
@@ -21,6 +25,9 @@ class ReportRecord extends StatelessWidget {
   final ReportDay record;
   final bool open;
   final VoidCallback onToggle;
+  final VoidCallback onEdit;
+  final VoidCallback onDeleteMetric;
+  final VoidCallback onDeleteDay;
 
   @override
   Widget build(BuildContext context) {
@@ -143,16 +150,29 @@ class ReportRecord extends StatelessWidget {
         ),
         if (open && day != null)
           Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: ReportStatGrid(
-              key: Key('${identifier}_breakdown'),
-              background: scheme.surfaceContainerHighest,
-              items: state.report.breakdown(
-                day: day,
-                goal: goal,
-                locale: locale,
-                scheme: scheme,
-              ),
+            padding: const EdgeInsets.only(top: 8, bottom: 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.xs,
+              children: [
+                ReportStatGrid(
+                  key: Key('${identifier}_breakdown'),
+                  background: scheme.surfaceContainerHighest,
+                  items: state.report.breakdown(
+                    day: day,
+                    goal: goal,
+                    locale: locale,
+                    scheme: scheme,
+                  ),
+                ),
+                ReportRecordActions(
+                  identifier: identifier,
+                  metric: state.report.title,
+                  onEdit: onEdit,
+                  onDeleteMetric: onDeleteMetric,
+                  onDeleteDay: onDeleteDay,
+                ),
+              ],
             ),
           ),
       ],

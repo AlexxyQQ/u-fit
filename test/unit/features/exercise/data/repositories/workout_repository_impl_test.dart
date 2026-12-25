@@ -369,6 +369,70 @@ void main() {
     });
   });
 
+  Workout saveOne(FakeAsync async, WorkoutRepositoryImpl repository) {
+    right(async, repository.startWorkout(params: free));
+    async.elapse(const Duration(seconds: 2));
+    final pending = right<Workout>(async, repository.finishWorkout());
+    return right<Workout>(async, repository.saveWorkout(id: pending.id));
+  }
+
+  test('an edited workout is stored and announced', () {
+    fakeAsync((async) {
+      final repository = build();
+      final saved = saveOne(async, repository);
+      final emitted = <List<Workout>>[];
+      repository.changes.listen(emitted.add);
+
+      final updated = right<Workout>(
+        async,
+        repository.updateWorkout(
+          workout: saved.copyWith(seconds: 900, calories: 77),
+        ),
+      );
+
+      expect(updated.seconds, 900);
+      expect(emitted.single.single.calories, 77);
+      final reloaded = right<Workout>(async, build().getWorkout(id: saved.id));
+      expect([reloaded.seconds, reloaded.calories], [900, 77]);
+    });
+  });
+
+  test('editing a workout that is not saved fails with notFound', () {
+    fakeAsync((async) {
+      final repository = build();
+      final saved = saveOne(async, repository);
+
+      final failure = left(
+        async,
+        repository.updateWorkout(workout: saved.copyWith(id: 'missing')),
+      );
+
+      expect(failure.messageKey, LocaleKeys.features_exercise_toast_notFound);
+    });
+  });
+
+  test('a deleted workout is gone from storage and announced', () {
+    fakeAsync((async) {
+      final repository = build();
+      final saved = saveOne(async, repository);
+      final emitted = <List<Workout>>[];
+      repository.changes.listen(emitted.add);
+
+      right<void>(async, repository.deleteWorkout(id: saved.id));
+
+      expect(emitted.single, isEmpty);
+      expect(right<List<Workout>>(async, build().getWorkouts()), isEmpty);
+    });
+  });
+
+  test('deleting an unknown workout fails with notFound', () {
+    fakeAsync((async) {
+      final failure = left(async, build().deleteWorkout(id: 'missing'));
+
+      expect(failure.messageKey, LocaleKeys.features_exercise_toast_notFound);
+    });
+  });
+
   test('an unknown id fails with the notFound key', () {
     fakeAsync((async) {
       final repository = build();

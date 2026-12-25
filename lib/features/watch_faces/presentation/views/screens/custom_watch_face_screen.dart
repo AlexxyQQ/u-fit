@@ -13,10 +13,10 @@ import '../../bloc/face_designer_cubit.dart';
 import '../../bloc/face_live_cubit.dart';
 import '../../bloc/watch_faces_bloc.dart';
 import '../widgets/face_designer/widgets_exports.dart';
-import 'previous_studio_screen.dart';
 
 @RoutePage()
-class CustomWatchFaceScreen extends StatefulWidget implements AutoRouteWrapper {
+class CustomWatchFaceScreen extends StatelessWidget
+    implements AutoRouteWrapper {
   const CustomWatchFaceScreen({this.slot, this.template, super.key});
 
   final int? slot;
@@ -54,25 +54,8 @@ class CustomWatchFaceScreen extends StatefulWidget implements AutoRouteWrapper {
   );
 
   @override
-  State<CustomWatchFaceScreen> createState() => _CustomWatchFaceScreenState();
-}
-
-class _CustomWatchFaceScreenState extends State<CustomWatchFaceScreen> {
-  bool _previous = false;
-
-  @override
   Widget build(BuildContext context) {
     Localizations.localeOf(context);
-    if (_previous) {
-      return PreviousStudioScreen(
-        onBack: () {
-          context.read<WatchFacesBloc>().add(
-            const WatchFacesCompanionSlotsRefreshed(),
-          );
-          setState(() => _previous = false);
-        },
-      );
-    }
     final media = MediaQuery.of(context);
     final compact = media.size.height < media.textScaler.scale(700);
     final typing = media.viewInsets.bottom > 0;
@@ -129,10 +112,7 @@ class _CustomWatchFaceScreenState extends State<CustomWatchFaceScreen> {
             stacked: compact,
           );
           final strip = FacePartStrip(selected: state.part);
-          final bar = DesignerApplyBar(
-            state: state,
-            onPrevious: () => setState(() => _previous = true),
-          );
+          final bar = DesignerApplyBar(state: state);
           // `#view-dashboard.face-studio-mode`: padding 4 12 14, gap 10.
           const gap = SizedBox(height: 10);
           return PopScope(

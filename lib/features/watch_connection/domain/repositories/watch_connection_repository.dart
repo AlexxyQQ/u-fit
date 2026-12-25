@@ -24,4 +24,8 @@ abstract interface class IWatchConnectionRepository {
   ResultFuture<void> forget();
 
   ResultFuture<RememberedWatch?> remembered();
+
+  ResultFuture<bool> backgroundUnrestricted();
+
+  ResultFuture<void> requestBackgroundUnrestricted();
 }

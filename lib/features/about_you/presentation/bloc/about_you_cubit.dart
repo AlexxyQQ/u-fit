@@ -9,6 +9,7 @@ import '../../../../core/error/failure.dart';
 import '../../../../core/services/watch_link/domain/enums/watch_option.dart';
 import '../../../health/domain/entities/health_day.dart';
 import '../../../health/domain/usecases/get_health_history_use_case.dart';
+import '../../../health/domain/usecases/observe_health_history_use_case.dart';
 import '../../../health/domain/usecases/sync_health_history_use_case.dart';
 import '../../../health/presentation/reports/sleep_report.dart';
 import '../../../watch_settings/domain/usecases/read_step_goal_use_case.dart';
@@ -28,13 +29,20 @@ class AboutYouCubit extends Cubit<AboutYouState> {
     required ReadStepGoalUseCase readStepGoal,
     required SetStepGoalUseCase setStepGoal,
     required GetHealthHistoryUseCase getHistory,
+    required ObserveHealthHistoryUseCase observeHistory,
     required SyncHealthHistoryUseCase syncHistory,
   }) : _readOption = readOption,
        _setOption = setOption,
        _readStepGoal = readStepGoal,
        _setStepGoal = setStepGoal,
        _syncHistory = syncHistory,
-       super(AboutYouState(today: DateTime.now(), days: getHistory()));
+       super(AboutYouState(today: DateTime.now(), days: getHistory())) {
+    _historySubscription = observeHistory().listen((days) {
+      if (!isClosed) {
+        emit(state.copyWith(days: days));
+      }
+    });
+  }
 
   static const Duration saveDelay = Duration(milliseconds: 600);
 
@@ -45,6 +53,7 @@ class AboutYouCubit extends Cubit<AboutYouState> {
   final SyncHealthHistoryUseCase _syncHistory;
 
   Timer? _timer;
+  StreamSubscription<List<HealthDay>>? _historySubscription;
   List<int>? _unsavedProfile;
   int? _unsavedGoal;
 
@@ -130,6 +139,7 @@ class AboutYouCubit extends Cubit<AboutYouState> {
   @override
   Future<void> close() async {
     await save();
+    await _historySubscription?.cancel();
     return super.close();
   }
 }

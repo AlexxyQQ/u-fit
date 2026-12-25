@@ -19,11 +19,13 @@ import 'package:ultima_companion/features/exercise/domain/usecases/observe_worko
 import 'package:ultima_companion/features/exercise/domain/usecases/start_workout_use_case.dart';
 import 'package:ultima_companion/features/exercise/presentation/bloc/exercise_bloc.dart';
 import 'package:ultima_companion/features/exercise/presentation/enums/exercise_status.dart';
+import 'package:ultima_companion/features/exercise/presentation/enums/workout_notice.dart';
 import 'package:ultima_companion/features/exercise/presentation/enums/workout_sort.dart';
 import 'package:ultima_companion/features/exercise/presentation/extensions/workout_text.dart';
 import 'package:ultima_companion/features/watch_settings/domain/usecases/read_watch_option_use_case.dart';
 import 'package:ultima_companion/features/watch_settings/domain/usecases/read_watch_units_use_case.dart';
 
+import '../../../../../helpers/workout_manage_mocks.dart';
 import '../../../../../widget/helpers/test_app.dart';
 
 class _GetWorkouts extends Mock implements GetWorkoutsUseCase {}
@@ -43,6 +45,18 @@ void main() {
     loadTestTranslations();
     registerFallbackValue(
       const StartWorkoutParams(sport: SportKind.run, weightKg: 70),
+    );
+    registerFallbackValue(
+      Workout(
+        id: 'x',
+        sport: SportKind.run,
+        startedAt: DateTime(2026),
+        seconds: 1,
+        meters: 0,
+        steps: 0,
+        calories: 0,
+        saved: true,
+      ),
     );
   });
 
@@ -83,6 +97,8 @@ void main() {
   late _StartWorkout startWorkout;
   late _ReadOption readOption;
   late _ReadUnits readUnits;
+  late MockUpdateWorkout update;
+  late MockDeleteWorkout delete;
   late StreamController<List<Workout>> workoutsStream;
   late StreamController<LiveWorkout?> liveStream;
 
@@ -93,6 +109,8 @@ void main() {
     startWorkout = _StartWorkout();
     readOption = _ReadOption();
     readUnits = _ReadUnits();
+    update = MockUpdateWorkout();
+    delete = MockDeleteWorkout();
     workoutsStream = StreamController<List<Workout>>.broadcast();
     liveStream = StreamController<LiveWorkout?>.broadcast();
 
@@ -119,6 +137,8 @@ void main() {
     observeWorkouts: observeWorkouts,
     observeLive: observeLive,
     startWorkout: startWorkout,
+    updateWorkout: update,
+    deleteWorkout: delete,
     readOption: readOption,
     readUnits: readUnits,
   );
@@ -393,5 +413,63 @@ void main() {
         '5.00 km · 25:00 · 320 kcal',
       );
     });
+  });
+
+  group('ExerciseBloc managing saved workouts', () {
+    final changed = older.copyWith(calories: 99);
+
+    blocTest<ExerciseBloc, ExerciseState>(
+      'an edit goes to the use case and is announced once',
+      setUp: () => when(
+        () => update(workout: changed),
+      ).thenAnswer((_) async => Right(changed)),
+      build: build,
+      act: (bloc) => bloc.add(ExerciseWorkoutEdited(changed)),
+      expect: () => [
+        const ExerciseState(notice: WorkoutNotice.edited),
+        const ExerciseState(),
+      ],
+      verify: (_) => verify(() => update(workout: changed)).called(1),
+    );
+
+    blocTest<ExerciseBloc, ExerciseState>(
+      'a failed edit says so',
+      setUp: () => when(
+        () => update(workout: changed),
+      ).thenAnswer((_) async => const Left(Failure.unknown())),
+      build: build,
+      act: (bloc) => bloc.add(ExerciseWorkoutEdited(changed)),
+      expect: () => [
+        const ExerciseState(notice: WorkoutNotice.editFailed),
+        const ExerciseState(),
+      ],
+    );
+
+    blocTest<ExerciseBloc, ExerciseState>(
+      'a delete goes to the use case and is announced once',
+      setUp: () => when(
+        () => delete(id: 'w1'),
+      ).thenAnswer((_) async => const Right(null)),
+      build: build,
+      act: (bloc) => bloc.add(const ExerciseWorkoutDeleted('w1')),
+      expect: () => [
+        const ExerciseState(notice: WorkoutNotice.deleted),
+        const ExerciseState(),
+      ],
+      verify: (_) => verify(() => delete(id: 'w1')).called(1),
+    );
+
+    blocTest<ExerciseBloc, ExerciseState>(
+      'a failed delete says so',
+      setUp: () => when(
+        () => delete(id: 'w1'),
+      ).thenAnswer((_) async => const Left(Failure.unknown())),
+      build: build,
+      act: (bloc) => bloc.add(const ExerciseWorkoutDeleted('w1')),
+      expect: () => [
+        const ExerciseState(notice: WorkoutNotice.deleteFailed),
+        const ExerciseState(),
+      ],
+    );
   });
 }

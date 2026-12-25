@@ -7,6 +7,7 @@ import '../../../../config/constants/gen/locale_keys.g.dart';
 import '../../../../core/presentation/presentation_exports.dart';
 import '../../../../core/services/watch_link/domain/entities/health_records.dart';
 import '../../domain/entities/health_day.dart';
+import '../../domain/enums/health_section.dart';
 import '../bloc/health_report_cubit.dart';
 import '../enums/report_style.dart';
 
@@ -24,6 +25,17 @@ abstract class HealthReport {
   (int, int) get domain => (0, 100);
 
   Color tint({required ColorScheme scheme});
+
+  HealthSection get section;
+
+  List<EditField> fields({required HealthDay day});
+
+  String? check({required Map<String, int?> values}) => null;
+
+  HealthDay compose({
+    required DateTime date,
+    required Map<String, int?> values,
+  });
 
   int? value({required HealthDay day});
 
